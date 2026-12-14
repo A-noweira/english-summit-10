@@ -6,20 +6,20 @@
   --bg:#F4F8FC; --card:#FFFFFF; --ink:#14223A; --muted:#5B6B82; --line:#DCE6F2;
   --navy:#173B73; --navy-ink:#FFFFFF; --orange:#F28C28; --gold:#F5B83D; --soft:#EAF1FA;
   --good:#1E8E4E; --good-bg:#E3F5EA; --bad:#D6334A; --bad-bg:#FDE9EC;
-  --t1:#8E2447; --t2:#1E88C8; --t3:#F08A24; --t4:#12A3A3; --fd:#1E88C8; --ex:#173B73; --wr:#6D3FA8;
+  --t1:#8E2447; --t2:#1E88C8; --t3:#F08A24; --t4:#12A3A3; --fd:#1E88C8; --ex:#173B73; --wr:#6D3FA8; --rv:#0E8F8F; --rvdk:#0A6B6B;
   --shadow:0 1px 2px rgba(23,59,115,.06),0 6px 18px rgba(23,59,115,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0C1424; --card:#142036; --ink:#EAF1FB; --muted:#9FB1CC; --line:#26354F;
   --navy:#234E91; --navy-ink:#FFFFFF; --orange:#FFA94D; --gold:#F5B83D; --soft:#18263E;
   --good:#5BD07A; --good-bg:#123222; --bad:#FF7B8C; --bad-bg:#3A1822;
-  --t1:#E27A9B; --t2:#5CB8EA; --t3:#FFA94D; --t4:#4CCDD0; --fd:#5CB8EA; --ex:#7FA6E6; --wr:#B99CF0;
+  --t1:#E27A9B; --t2:#5CB8EA; --t3:#FFA94D; --t4:#4CCDD0; --fd:#5CB8EA; --ex:#7FA6E6; --wr:#B99CF0; --rv:#38C7B9; --rvdk:#0B5B57;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0C1424; --card:#142036; --ink:#EAF1FB; --muted:#9FB1CC; --line:#26354F;
   --navy:#234E91; --navy-ink:#FFFFFF; --orange:#FFA94D; --gold:#F5B83D; --soft:#18263E;
   --good:#5BD07A; --good-bg:#123222; --bad:#FF7B8C; --bad-bg:#3A1822;
-  --t1:#E27A9B; --t2:#5CB8EA; --t3:#FFA94D; --t4:#4CCDD0; --fd:#5CB8EA; --ex:#7FA6E6; --wr:#B99CF0;
+  --t1:#E27A9B; --t2:#5CB8EA; --t3:#FFA94D; --t4:#4CCDD0; --fd:#5CB8EA; --ex:#7FA6E6; --wr:#B99CF0; --rv:#38C7B9; --rvdk:#0B5B57;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.55 "Nunito",system-ui,sans-serif}
@@ -312,6 +312,50 @@ mark.gk{background:color-mix(in srgb,var(--gold) 60%,transparent);color:inherit;
 .gwrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card);text-decoration:none;color:var(--ink)}
 .gwrow .sn{width:34px;height:34px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font:800 16px "Baloo 2","Nunito",system-ui,sans-serif;flex:none}.gwrow.ok .sn{background:var(--good);color:#fff}.gwrow.lk{opacity:.55}
 @media (max-width:480px){.gtab{padding:5px 8px}.gtab .t{display:none}.gtab.on .t{display:inline}}
+
+.backrow{margin-bottom:12px;display:flex;justify-content:flex-end}.ph .backb{margin-left:auto}
+@media (max-width:640px){.ph:has(.backb){position:relative;padding-right:54px}.ph .backb{position:absolute;top:0;right:0;padding:4px;border-radius:12px}.ph .backb .bk-t{display:none}}
+.backb{display:inline-flex;align-items:center;gap:9px;padding:5px 14px 5px 5px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);border-bottom-width:4px;
+  color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .12s,border-bottom-width .12s,box-shadow .12s;flex:none}
+.backb:hover{transform:translateY(-1px)}.backb:active{transform:translateY(2px);border-bottom-width:1.5px;box-shadow:none}
+.backb .bk-i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--navy);color:#fff}
+.backb .bk-t{display:flex;flex-direction:column;line-height:1.15}.backb small{font:700 10.5px "Nunito";color:var(--muted);letter-spacing:.03em}.backb b{font:800 14px "Nunito"}
+/* ---- revision page (/review) ---- */
+body.rvm header.top{background:var(--rvdk)}
+.rvchip{font:800 11px "Nunito";font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#16213A;border-radius:999px;padding:2px 8px;vertical-align:middle}
+nav.nv a.rvlink{background:var(--gold);color:#16213A;opacity:1}
+nav.nv a.rvout{opacity:.7}
+.rvban{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0B7A75,#075E5A);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.rvban .hi{font-size:30px;flex:none}.rvban b{font:800 19px "Baloo 2"}.rvban .ar{opacity:.9}.rvban small{display:block;opacity:.9;font-weight:700}.rvban>span:nth-child(2){flex:1;min-width:0}
+.rvban .rvgo{flex:none;background:var(--gold);color:#16213A;border-radius:999px;padding:6px 14px;font-weight:800}
+.hero.rvhero{background:linear-gradient(135deg,#0B7A75,#0A4F6B)}
+.rvtag{display:inline-block;font:800 12px "Nunito";letter-spacing:.04em;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.rvcount{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 12px;max-width:560px}
+.rvcount>b{font:800 40px/1 "Baloo 2";color:var(--gold);font-variant-numeric:tabular-nums}.rvcount>span{font-weight:800;line-height:1.25}.rvcount small{flex-basis:100%;opacity:.9;font-weight:700}
+.rvrings{display:flex;gap:14px;text-align:center;color:#fff}.rvrings .ring text{fill:#fff}
+@media (max-width:560px){.rvrings{justify-content:flex-start}.rvrings svg{width:70px!important;height:70px!important;display:block!important;margin:0 auto}}
+.rvtoday,.rvskills{margin-top:14px}.rvtoday h2,.rvskills h2{font-size:20px;margin-bottom:8px}
+.rvtl{display:grid;gap:8px}
+.rvtl a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--rv);border-radius:12px;text-decoration:none;color:var(--ink)}
+.rvtl a>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.rvtl small{color:var(--muted);font-weight:700}.rvtl .ar{font-size:13px;color:var(--muted)}
+.rvn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--rv);color:#fff;display:grid;place-items:center;font:800 15px "Baloo 2"}
+.rvsk{display:grid;gap:8px}.rvsk>div{display:grid;grid-template-columns:minmax(150px,1fr) 2fr auto;gap:10px;align-items:center}
+@media (max-width:560px){.rvsk>div{grid-template-columns:1fr auto}.rvsk .rvbar{grid-column:1/-1;grid-row:2}}
+.rvp{font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.rvbar{display:block;height:9px;border-radius:999px;background:var(--soft);overflow:hidden;width:100%;margin-top:4px}.rvbar i{display:block;height:100%;background:var(--c,var(--rv));border-radius:999px}
+.rvbar.sm{display:inline-block;width:60px;height:7px;vertical-align:middle;margin:0}
+.rvst{margin-top:22px}.rvsh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.rvsh>div{flex:1;min-width:0}.rvsh b{font:800 21px "Baloo 2"}
+.rvst.ok .rvn{background:var(--good)}
+.rvt{min-width:0}.rvt .rvbar{margin-top:6px}
+.rvdone{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.rvdone span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.rvdone span.ok{border-color:var(--good);color:var(--good);background:var(--good-bg)}
+.rvmodes button .ar{font-size:13px}
+@media (max-width:560px){.rvmodes{display:grid;grid-template-columns:1fr 1fr}.rvmodes button{padding:6px 8px;font-size:13px;line-height:1.3}.rvmodes button .ar{display:block;font-size:12px}}
+.rvwl{display:grid;gap:6px}
+.rvwr{display:grid;grid-template-columns:auto auto auto 1fr;gap:2px 8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px}
+.rvwr>b{font-size:17px}.rvwr .ar{grid-column:4;text-align:right;font-weight:700}.rvwr .we{grid-column:1/-1;color:var(--muted)}
+.rvh2{font-size:20px;margin:18px 0 8px;border-left:5px solid var(--c,var(--rv));padding-left:8px}
+.rvrule{margin-top:12px}.rvrule h2{font-size:21px}.rvsteps details{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px}.rvsteps summary{cursor:pointer}
+nav.nv a.rvlink{background:var(--gold);color:#16213A;opacity:1}
 </style>
 
 <div class="gate" id="gate" hidden>
@@ -341,10 +385,10 @@ mark.gk{background:color-mix(in srgb,var(--gold) 60%,transparent);color:inherit;
 </div>
 
 <header class="top"><div class="in">
-  <a class="brand" href="#HUB"><span class="lg"><svg viewBox="0 -4 200 186" id="hlogo"></svg></span><b>English <span>Summit</span> 10</b></a>
+  <a class="brand" href="#HUB"><span class="lg"><svg viewBox="0 -4 200 186" id="hlogo"></svg></span><b id="brandb">English <span>Summit</span> 10</b></a>
   <div class="tright"><span id="who" class="who" hidden></span><a href="#BADGES" id="bdg" class="bell" title="My badges" aria-label="My badges">🏅<i hidden>0</i></a><a href="#HW" id="bell" class="bell" title="My homework and messages" aria-label="Messages">🔔<i hidden>0</i></a><a href="#LOGOUT" class="lout" title="Log out">⎋ Log out</a></div>
   <nav class="nv" id="nav">
-    <a href="#HUB" data-r="HUB">Home</a><a href="#HW" data-r="HW">My Homework</a><a href="#UNITS" data-r="UNITS">Units</a><a href="#WRITE" data-r="WRITE">Writing Lab</a><a href="#PRACTICE" data-r="PRACTICE">Exam Practice</a><a href="#EXAMS" data-r="EXAMS">Exams</a><a href="#LIVE" data-r="LIVE">Live</a><a href="#SKILLS" data-r="SKILLS">My Skills</a>
+    <a href="#HUB" data-r="HUB">Home</a><a href="#HW" data-r="HW">My Homework</a><a href="#UNITS" data-r="UNITS">Units</a><a href="#WRITE" data-r="WRITE">Writing Lab</a><a href="#PRACTICE" data-r="PRACTICE">Exam Practice</a><a href="#EXAMS" data-r="EXAMS">Exams</a><a href="#LIVE" data-r="LIVE">Live</a><a href="#SKILLS" data-r="SKILLS">My Skills</a><a href="/review" class="rvlink">🎯 Review</a>
   </nav>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -374,7 +418,7 @@ const PG = () => (ST.pg = Object.assign({wins: 0, gw: {}, stk: {}, bd: {}, days:
 const todayS = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const stkLvl = c => Math.max(PG().stk[c] || 0, lvl((ST.best || {})[c] || 0));
 const stkTag = c => { const l = stkLvl(c); return l ? `<span class="stk" title="${STKN[l]} sticker">${STK[l]}</span>` : ''; };
-const stkMap = () => { const m = {}; Object.keys(Object.assign({}, ST.best, PG().stk)).filter(k => !/-L$/.test(k)).forEach(k => { const l = stkLvl(k); if (l) m[k] = l; }); return m; };
+const stkMap = () => { const m = {}; Object.keys(Object.assign({}, ST.best, PG().stk)).filter(k => !/-L$/.test(k) && !/^RV-/.test(k)).forEach(k => { const l = stkLvl(k); if (l) m[k] = l; }); return m; };
 function streaks(){
   const d = [...new Set(PG().days)].sort().map(x => Date.parse(x + 'T12:00:00Z') / 864e5); let best = 0, cur = 0;
   d.forEach((x, i) => { cur = i && x - d[i - 1] === 1 ? cur + 1 : 1; best = Math.max(best, cur); });
@@ -448,7 +492,7 @@ let QUEUE = {events: [], items: [], scores: []};
 try { const v = localStorage.getItem(Q_KEY); if (v) QUEUE = Object.assign(QUEUE, JSON.parse(v)); } catch (e) {}
 const qsave = () => { try { localStorage.setItem(Q_KEY, JSON.stringify(QUEUE)); } catch (e) {} };
 const skillOf = ref => /^T\d-V|^SB-/.test(ref) ? 'vocab' : /^T\d-G|^F-|^GB-/.test(ref) ? 'grammar' : '';
-const themeOf = ref => { const m = String(ref || '').match(/^(?:T|SB-|TT-)(\d)/); return m ? +m[1] : 0; };
+const themeOf = ref => { const m = String(ref || '').match(/^(?:T|SB-|TT-|RV-[WG])(\d)/); return m ? +m[1] : 0; };
 let CUR_MODE = '';
 function tEvent(kind, ref, data){ QUEUE.events.push({t: Date.now(), kind, ref: ref || '', data: data ?? null}); if (QUEUE.events.length > 2000) QUEUE.events = QUEUE.events.slice(-2000); qsave(); flushSoon(); }
 function tItem(kind, key, ok, ref, ans){ if (!key) return; QUEUE.items.push({kind, key: String(key).slice(0, 120), ok: !!ok, ref: ref || '', ans: ans == null ? '' : String(ans).slice(0, 120)}); if (QUEUE.items.length > 4000) QUEUE.items = QUEUE.items.slice(-4000); qsave(); flushSoon(); }
@@ -497,6 +541,7 @@ async function pullMe(){
   const j = await api('/api/me?code=' + encodeURIComponent(ST.code));
   if (!j || j.error) return null;
   ME = j; ME.scores = (ME.scores || []).concat(QUEUE.scores);
+  if (j.plan && j.plan !== ST.plan) { ST.plan = j.plan; try { localStorage.setItem('es11', JSON.stringify(ST)); } catch (e) {} if (rvPlanCheck()) return ME; rvSetup(); }
   const s = j.state;
   if (s) {
     ST.best = ST.best || {}; Object.entries(s.best || {}).forEach(([k, v]) => { if (!(k in ST.best) || v > ST.best[k]) ST.best[k] = v; });
@@ -560,7 +605,7 @@ async function gate(msg){
     if (j && j.token) {
       if (QUEUE.owner && QUEUE.owner !== j.user) { QUEUE = {events: [], items: [], scores: []}; qsave(); }
       delete QUEUE.owner; qsave();
-      ST.code = j.user; ST.name = j.name; ST.tok = j.token; ST.must = !!j.must_change; save(); $('#gpw').value = '';
+      ST.code = j.user; ST.name = j.name; ST.tok = j.token; ST.must = !!j.must_change; ST.plan = j.plan || 'full'; save(); $('#gpw').value = '';
       if (ST.must) { gStep('change', 'Welcome ' + esc(j.name) + '! Now choose your own password. <span class="ar">اختر كلمة مرورك الخاصة.</span>', true); $('#gnew1').focus(); return; }
       enter(); return;
     }
@@ -1318,12 +1363,12 @@ function loadQR(){ if (window.qrcode) return Promise.resolve(window.qrcode);
   return new Promise(res => { const sc = document.createElement('script'); sc.src = 'qr.js'; sc.onload = () => res(window.qrcode || null); sc.onerror = () => res(null); document.head.appendChild(sc); }); }
 async function printCards(list){
   const qr = await loadQR();
-  const card = x => { const url = SITE + '#LOGIN=' + encodeURIComponent(x.user + '~' + x.pw); let svg = '';
+  const card = x => { const site = x.plan === 'review' ? location.origin + '/review' : SITE, url = site + '#LOGIN=' + encodeURIComponent(x.user + '~' + x.pw); let svg = '';
     if (qr) { try { const q = qr(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag(3, 0); } catch (e) {} }
-    return `<div class="lc"><div class="lt"><b>English Summit 10</b><small dir="rtl">إعداد وترتيب الأستاذ محمد إمام 93270518</small></div>
+    return `<div class="lc"><div class="lt"><b>English Summit 10${x.plan === 'review' ? ' · Revision' : ''}</b><small dir="rtl">إعداد وترتيب الأستاذ محمد إمام 93270518</small></div>
       <div class="lb"><div><div class="ln">${esc(x.name)}</div><div class="lm">${esc(x.cls || '')}</div><div class="lr"><span>Username</span><code>${esc(x.user)}</code></div><div class="lr"><span>Temporary password</span><code>${esc(x.pw)}</code></div></div><div class="lq">${svg}</div></div>
       <ol dir="rtl"><li>امسح الرمز أو افتح المنصة واكتب اسم المستخدم وكلمة المرور المؤقتة.</li><li>اختر كلمة مرور خاصة بك (8 أحرف على الأقل، حروف وأرقام).</li><li>الحساب لك وحدك ويعمل على جهاز واحد. لا تعطِ كلمة مرورك لأي أحد.</li></ol>
-      <div class="lu">${esc(SITE)}</div></div>`; };
+      <div class="lu">${esc(x.plan === 'review' ? location.origin + '/review' : SITE)}</div></div>`; };
   const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print the cards.'); return; }
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Sign-in cards · English Summit 10</title><style>
     body{font:14px/1.4 Arial,sans-serif;margin:12px;color:#111}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1347,15 +1392,16 @@ async function teacherAccounts(box){
     <div class="panel" style="margin-bottom:12px"><h3 class="h2s">Add students <span class="ar">إضافة طلاب</span></h3>
       <p class="small">One student per line: <b>Full name</b> — or <b>Full name, username</b> to choose the username yourself. The platform makes a temporary password for each student. <span class="ar">اكتب اسم كل طالب في سطر، ويمكنك كتابة اسم المستخدم بعد فاصلة.</span></p>
       <div class="form" style="flex-direction:column;align-items:stretch"><textarea id="anames" rows="5" placeholder="Ahmed Salim Al-Busaidi&#10;Maryam Khalid Al-Hinai, maryam.k" style="font:600 14px Nunito;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></textarea>
-        <label style="max-width:220px">Class (optional)<input id="acls" placeholder="11A" list="aclsl"><datalist id="aclsl">${classes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label style="max-width:220px">Class (optional)<input id="acls" placeholder="10A" list="aclsl"><datalist id="aclsl">${classes.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label style="max-width:320px">Package · الباقة<select id="aplan" class="wsel" style="margin:0"><option value="full">Full platform + revision · المنصة كاملة</option><option value="review">🎯 Revision only · المراجعة فقط</option></select></label>
         <button class="btn" id="aadd" style="align-self:flex-start">Create accounts</button><div class="fb" id="afb"></div></div></div>
     <div class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h3 class="h2s" style="margin:0">All accounts <span class="pill">${A.length}</span></h3>
       <span style="display:flex;gap:6px;flex-wrap:wrap"><input id="aq" class="tx" style="max-width:200px;font-size:14px;padding:6px 10px" placeholder="Search…"><select id="acf" class="wsel" style="width:auto;margin:0"><option value="">All classes</option>${classes.map(c => `<option>${esc(c)}</option>`).join('')}</select>
       <button class="btn g sm" id="acards">Print cards (not logged in yet)</button><button class="btn g sm" id="acsv">Download CSV</button></span></div>
       <div style="overflow-x:auto;margin-top:8px"><table class="k" id="atab"><tr><th>Student</th><th>Status</th><th>Device</th><th>Last seen</th><th>Actions</th></tr>
-      ${A.map(a => `<tr data-u="${esc(a.user)}" data-c="${esc(a.cls || '')}" data-t="${esc((a.name + ' ' + a.user).toLowerCase())}"><td><b>${esc(a.name)}</b><div class="small muted">${esc(a.user)}${a.cls ? ' · ' + esc(a.cls) : ''}</div>${NEWPW[a.user] || a.temp ? `<div class="small">Temporary password: <code style="user-select:all;font-weight:800">${esc(NEWPW[a.user] || a.temp)}</code></div>` : ''}</td>
+      ${A.map(a => `<tr data-u="${esc(a.user)}" data-c="${esc(a.cls || '')}" data-t="${esc((a.name + ' ' + a.user).toLowerCase())}"><td><b>${esc(a.name)}</b><div class="small muted">${esc(a.user)}${a.cls ? ' · ' + esc(a.cls) : ''}${a.plan === 'review' ? ' · <b style="color:var(--rv)">🎯 Revision only</b>' : ''}</div>${NEWPW[a.user] || a.temp ? `<div class="small">Temporary password: <code style="user-select:all;font-weight:800">${esc(NEWPW[a.user] || a.temp)}</code></div>` : ''}</td>
         <td>${st(a)}</td><td class="small">${a.device ? '📱 linked' + (a.online ? ' · <b style="color:var(--good)">logged in</b>' : '') : '<span class="muted">not yet</span>'}</td><td class="small">${when(a.last_seen)}</td>
-        <td style="white-space:nowrap"><button class="btn g sm" data-act="reset">New password</button><button class="btn g sm" data-act="${a.status === 'stopped' ? 'activate' : 'stop'}">${a.status === 'stopped' ? 'Activate' : 'Stop'}</button>${a.device ? '<button class="btn g sm" data-act="unbind">Unlink device</button>' : ''}<button class="btn g sm" data-act="card">Card</button><button class="btn g sm" data-act="delete" style="color:var(--bad)">Delete</button></td></tr>`).join('')}</table></div>
+        <td style="white-space:nowrap"><button class="btn g sm" data-act="reset">New password</button><button class="btn g sm" data-act="${a.status === 'stopped' ? 'activate' : 'stop'}">${a.status === 'stopped' ? 'Activate' : 'Stop'}</button>${a.device ? '<button class="btn g sm" data-act="unbind">Unlink device</button>' : ''}<button class="btn g sm" data-act="${a.plan === 'review' ? 'planfull' : 'planrv'}">${a.plan === 'review' ? 'Give full platform' : '🎯 Revision only'}</button><button class="btn g sm" data-act="card">Card</button><button class="btn g sm" data-act="delete" style="color:var(--bad)">Delete</button></td></tr>`).join('')}</table></div>
       <p class="small muted">Stop = the student cannot log in (the record is kept). Unlink device = the next device the student uses becomes the linked one. Delete = the account and all its records are removed for ever. <span class="ar">إيقاف = لا يستطيع الدخول مع بقاء سجله · فك الربط = أول جهاز يدخل منه يصبح المرتبط · حذف = يُحذف الحساب وكل سجلاته نهائيًا.</span></p></div>`;
   const filt = () => { const q = $('#aq').value.trim().toLowerCase(), c = $('#acf').value; box.querySelectorAll('#atab tr[data-u]').forEach(r => r.hidden = (q && !r.dataset.t.includes(q)) || (c && r.dataset.c !== c)); };
   $('#aq').oninput = filt; $('#acf').onchange = filt;
@@ -1363,7 +1409,7 @@ async function teacherAccounts(box){
   $('#aadd').onclick = async () => {
     const lines = $('#anames').value.split('\n').map(x => x.trim()).filter(Boolean);
     if (!lines.length) { $('#afb').className = 'fb no'; $('#afb').textContent = 'Write at least one name.'; return; }
-    const students = lines.map(l => { const [name, user] = l.split(',').map(x => (x || '').trim()); return {name, user, cls: $('#acls').value.trim()}; });
+    const students = lines.map(l => { const [name, user] = l.split(',').map(x => (x || '').trim()); return {name, user, cls: $('#acls').value.trim(), plan: $('#aplan').value}; });
     $('#aadd').disabled = true; const r = await tapi('/api/t/accounts/add', {students}); $('#aadd').disabled = false;
     if (!r || !r.created) { $('#afb').className = 'fb no'; $('#afb').textContent = (r && r.error) || 'Not saved.'; return; }
     r.created.forEach(x => NEWPW[x.user] = x.pw);
@@ -1373,11 +1419,12 @@ async function teacherAccounts(box){
   };
   $('#acards').onclick = () => { const list = A.filter(a => a.must_change && (NEWPW[a.user] || a.temp) && a.status !== 'stopped' && !box.querySelector(`#atab tr[data-u="${CSS.escape(a.user)}"]`).hidden).map(a => ({...a, pw: NEWPW[a.user] || a.temp}));
     if (!list.length) { alert('All students have already chosen their own passwords.'); return; } printCards(list); };
-  $('#acsv').onclick = () => csvDownload('English_Summit_11_accounts.csv', [['Name', 'Username', 'Class', 'Status', 'Temporary password', 'Device', 'Last seen'],
-    ...A.map(a => [a.name, a.user, a.cls || '', a.status === 'stopped' ? 'stopped' : a.must_change ? 'not logged in yet' : 'active', a.must_change ? (NEWPW[a.user] || a.temp || '') : '', a.device ? 'linked' : '', a.last_seen ? new Date(a.last_seen).toLocaleString('en-GB') : ''])]);
+  $('#acsv').onclick = () => csvDownload('English_Summit_11_accounts.csv', [['Name', 'Username', 'Class', 'Package', 'Status', 'Temporary password', 'Device', 'Last seen'],
+    ...A.map(a => [a.name, a.user, a.cls || '', a.plan === 'review' ? 'revision only' : 'full', a.status === 'stopped' ? 'stopped' : a.must_change ? 'not logged in yet' : 'active', a.must_change ? (NEWPW[a.user] || a.temp || '') : '', a.device ? 'linked' : '', a.last_seen ? new Date(a.last_seen).toLocaleString('en-GB') : ''])]);
   box.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
     const user = b.closest('tr').dataset.u, a = A.find(x => x.user === user), act = b.dataset.act;
     if (act === 'card') { const pw = NEWPW[user] || a.temp; if (!pw) { alert('This student has already chosen a private password. Press “New password” to make a new card.'); return; } printCards([{...a, pw}]); return; }
+    if (act === 'planfull' || act === 'planrv') { await tapi('/api/t/accounts/plan', {user, plan: act === 'planrv' ? 'review' : 'full'}); route(); return; }
     if (['reset', 'delete', 'stop', 'unbind'].includes(act) && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = act === 'delete' ? 'Tap again: delete for ever' : 'Tap again to confirm'; return; }
     b.disabled = true;
     const r = await tapi('/api/t/accounts/' + (act === 'activate' || act === 'stop' ? 'status' : act), {user, status: act === 'stop' ? 'stopped' : 'active'});
@@ -1393,14 +1440,14 @@ function teacherView(){
     if (!TKEY) { box.innerHTML = `<div class="panel" style="max-width:460px"><h2 style="font-size:20px">Teacher login</h2><input class="tx" id="tpw" type="password" placeholder="Teacher password" autocomplete="current-password"><div class="row" style="justify-content:flex-start"><button class="btn" id="tgo">Log in</button></div><div class="fb no" id="tfb"></div></div>`;
       const go = async () => { TKEY = $('#tpw').value.trim(); const j = await tapi('/api/t/login'); if (j && j.ok) { try { sessionStorage.setItem('es11-tkey', TKEY); } catch (e) {} route(); } else { TKEY = ''; $('#tfb').textContent = 'Wrong password.'; } };
       $('#tgo').onclick = go; $('#tpw').onkeydown = e => { if (e.key === 'Enter') go(); }; return; }
-    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة']];
+    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة'],['review','🎯 Review · المراجعة']];
     $('#ttabs').innerHTML = tabs.map(([k, t]) => `<button class="${TTAB === k ? 'on' : ''}" data-tt="${k}">${t}${k === 'accounts' ? ' <i id="tdevn" class="pill new" hidden></i>' : ''}</button>`).join('') + '<button data-tt="out">Log out</button>';
     tapi('/api/t/accounts').then(j => { const n = j && j.requests ? j.requests.length : 0, b = $('#tdevn'); if (b) { b.hidden = !n; b.textContent = n; } });
     document.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { if (b.dataset.tt === 'out') { TKEY = ''; try { sessionStorage.removeItem('es11-tkey'); } catch (e) {} } else { TTAB = b.dataset.tt; TSTU = null; } route(); });
     box.innerHTML = '<p class="muted">Loading…</p>';
     if (TTAB === 'accounts') teacherAccounts(box);
     else if (TTAB === 'students') TSTU ? teacherProfile(box, TSTU) : teacherStudents(box);
-    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else teacherWriting(box);
+    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else if (TTAB === 'review') teacherReview(box); else teacherWriting(box);
   });
   return `<div class="ph"><h1>Teacher page</h1><span class="ar">صفحة المعلم</span></div><div class="modes" id="ttabs"></div><div id="tbox"><p class="muted">Loading…</p></div>`;
 }
@@ -2026,6 +2073,7 @@ function home(){
      <p>Your plan: learn each unit → practise past exams → write with the Writing Lab → sit full exams. <span class="ar">خطتك: الوحدات ← تدريب الامتحانات ← الكتابة ← الاختبارات الكاملة.</span></p>
      ${ns ? `<a class="btn" style="--c:var(--orange);text-decoration:none;display:inline-block;margin-top:8px" href="#${ns.s.code}">Next step: Unit ${ns.n} · ${esc(ns.s.title)} ▶</a>` : ''}</div>
      <div class="hring">${ring(overall, 92, 'var(--gold)')}<div class="small">Overall level <b>${lvlOf(overall)}</b></div></div></section>
+   <a class="rvban" href="/review"><span class="hi">🎯</span><span><b>Revision & Exam Prep</b> <span class="ar">المراجعة والاستعداد للامتحان</span><small>Key words · grammar · guided training · exam questions · full exams — with a plan for every day</small></span><span class="rvgo">Open ▶</span></a>
    <div class="hgrid">
     ${card('#HW', '📝', 'My Homework', 'واجباتي', hwOpen.length ? `${hwOpen.length} to do` : 'All done ✔', 'var(--orange)', null)}
     ${card('#UNITS', '🏔', 'Units', 'الوحدات', 'Words · grammar · games · unit practices', 'var(--t1)', Math.round([1,2,3,4].reduce((a, n) => a + themeProgress(n), 0) / 4))}
@@ -2565,6 +2613,315 @@ function gtCards(skill){
     <a class="gcard" style="--c:${GCOL[skill]}" href="#EQ-${skill}"><b>📝 Exam Questions</b><span class="ar">أسئلة الامتحانات</span><small>mock tasks and past papers</small></a></div>`;
 }
 
+/* ================= Revision & exam prep: /review (same accounts, same data, its own home and menu) ================= */
+const RVM = /\/review\/?$/.test(location.pathname);
+const RVBASE = location.origin + '/review';
+let RVSET = (() => { try { return JSON.parse(localStorage.getItem('es11-set') || 'null'); } catch (e) { return null; } })() || {examDate: '', examStart: '2026-12-31', examNote: ''};
+let RVSETP = null, RVSETT = 0;
+function rvSettings(){
+  if (!API_OK) return Promise.resolve(RVSET);
+  if (!RVSETP || Date.now() - RVSETT > 120000) { RVSETT = Date.now();
+    RVSETP = api('/api/settings').then(j => { if (j && !j.error) { RVSET = j; try { localStorage.setItem('es11-set', JSON.stringify(j)); } catch (e) {} } return RVSET; }).catch(() => RVSET); }
+  return RVSETP;
+}
+const rvDay = s => { const d = new Date(s + 'T08:00:00'); return isNaN(d) ? null : d; };
+const rvFmt = d => d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'long'});
+function rvCount(){   // {days, label, ar, sub}
+  const now = new Date(), exam = RVSET.examDate && rvDay(RVSET.examDate), start = rvDay(RVSET.examStart || '2026-12-31');
+  const days = d => Math.max(0, Math.ceil((d - now) / 864e5));
+  if (exam && exam > now - 864e5) return {days: days(exam), label: 'days to the English exam', ar: 'يومًا على امتحان الإنجليزي', sub: rvFmt(exam) + (RVSET.examNote ? ' · ' + RVSET.examNote : '')};
+  if (start && start > now - 864e5) return {days: days(start), label: 'days to the start of the exams', ar: 'يومًا على بداية الامتحانات', sub: `Exams start ${rvFmt(start)} · the English exam date is not announced yet` + (RVSET.examNote ? ' · ' + RVSET.examNote : '')};
+  return {days: null, label: 'Exam period', ar: 'فترة الامتحانات', sub: RVSET.examNote || 'Keep revising every day. راجع كل يوم.'};
+}
+/* ---- content of the revision page ---- */
+const RVW = n => D.vocab.filter(v => v.theme == n).flatMap(v => splitW(v).key);                        // key words of a unit
+const RVT = n => D.vocab.filter(v => v.theme == n).flatMap(v => [v.cloze, v.cloze2].filter(Boolean));   // text-gap exercises [text, gaps]
+const RVGL = n => D.grammar.filter(g => g.theme == n).map(g => g.code);
+const rvB = k => (ST.best || {})[k];
+const rvAvg = a => a.length ? Math.round(a.reduce((s, x) => s + (x || 0), 0) / a.length) : 0;
+const RVWACT = [['match', '🔗 Matching', 'توصيل الكلمة بالمعنى'], ['spell', '🔤 Spelling', 'اختر الإملاء الصحيح'], ['texts', '📄 Text gaps', 'نصوص الفراغات']];
+const RVGACT = [['rules', '📖 Rules', 'القواعد'], ['ex', '✔ Exercises', 'تمارين'], ['dlg', '💬 Exam dialogues', 'حوارات الامتحان']];
+const rvWordsPct = n => rvAvg(RVWACT.map(([m]) => rvB(`RV-W${n}:${m}`)));
+const rvGramPct = n => rvAvg([rvB(`RV-G${n}:ex`), rvB(`RV-G${n}:dlg`)]);
+const RVSK = [['L', 'Listening', 'الاستماع'], ['R', 'Reading', 'القراءة'], ['G', 'Grammar & Vocabulary', 'القواعد والمفردات'], ['W', 'Writing', 'الكتابة']];
+const gwOf = (wl, c) => Math.round(100 * [0, 1, 2, 3, 4].filter(s => GSTEPS[s].every(k => ((wl || {})[GWL[c]] || {})[k])).length / 5);
+const rvGtPct = k => rvAvg(GORD[k].map(c => k === 'W' ? gwM(c) : gtM(gtS(c))));
+const rvPapers = k => k === 'W' ? ((ME && ME.subs) || []).length : practicePapers(k).filter(x => rvB(x.id + ':' + k) != null).length;
+const rvPracPct = k => Math.round(100 * Math.min(rvPapers(k), 3) / 3);
+const rvModels = () => (D.exams || []).filter(x => x.kind === 'model' && rvB(x.id) != null).length;
+const rvUnitTests = () => Object.keys(D.tt || {}).filter(id => rvB(id) != null).length;
+function rvStations(){
+  return [
+    {n: 1, id: 'W', icon: '🔤', t: 'Key words', ar: 'الكلمات المهمة', p: rvAvg([1, 2, 3, 4].map(rvWordsPct))},
+    {n: 2, id: 'G', icon: '📐', t: 'Grammar', ar: 'القواعد', p: rvAvg([1, 2, 3, 4].map(rvGramPct))},
+    {n: 3, id: 'T', icon: '🧭', t: 'Guided training', ar: 'التدريب الموجّه', p: rvAvg(RVSK.map(([k]) => rvGtPct(k)))},
+    {n: 4, id: 'P', icon: '📝', t: 'Exam practice', ar: 'التدريب على أسئلة الامتحان', p: rvAvg(RVSK.map(([k]) => rvPracPct(k)))},
+    {n: 5, id: 'E', icon: '🏁', t: 'Final exams', ar: 'الاختبارات النهائية', p: Math.round(100 * Math.min(rvModels(), 3) / 3)}];
+}
+/* what to revise today: the weakest skill first, then the next unfinished step of the path */
+function rvToday(){
+  const out = [], add = (href, t, ar, min, why) => { if (out.length < 3 && !out.some(x => x.href === href)) out.push({href, t, ar, min, why}); };
+  const lowUnit = f => [1, 2, 3, 4].reduce((a, n) => f(n) < f(a) ? n : a, 1);
+  const gtNext = k => GORD[k].find(c => k === 'W' ? gwM(c) < 100 : !gtS(c).rd);
+  const sk = skillStats(), order = Object.keys(SKN).sort((a, b) => (sk[a].pct == null ? -1 : sk[a].pct) - (sk[b].pct == null ? -1 : sk[b].pct));
+  const forSkill = s => {
+    const why = sk[s].pct == null ? `you have no ${SKN[s][0].toLowerCase()} score yet` : `${SKN[s][0]} is your weakest skill (${sk[s].pct}%)`;
+    if (s === 'vocab') { const n = lowUnit(rvWordsPct); add('#RV-W' + n, `Key words · Unit ${n}`, `كلمات الوحدة ${n}`, 10, why); }
+    else if (s === 'grammar') { const n = lowUnit(rvGramPct); add('#RV-G' + n, `Grammar · Unit ${n}`, `قواعد الوحدة ${n}`, 15, why); }
+    else { const k = {listening: 'L', reading: 'R', writing: 'W'}[s], c = gtNext(k);
+      if (c) add('#GT-' + c, `Guided training · ${gtName(c)}`, 'التدريب الموجّه', 15, why); else add('#EQ-' + k, `Exam questions · ${PRS[k][0]}`, `أسئلة الامتحانات · ${PRS[k][1]}`, 20, why); }
+  };
+  forSkill(order[0]);
+  const st = rvStations(), next = st.find(s => s.p < 80);
+  if (next) {
+    if (next.id === 'W') { const n = [1, 2, 3, 4].find(n => rvWordsPct(n) < 80) || 1; add('#RV-W' + n, `Key words · Unit ${n}`, `كلمات الوحدة ${n}`, 10, 'next step of your revision path'); }
+    else if (next.id === 'G') { const n = [1, 2, 3, 4].find(n => rvGramPct(n) < 80) || 1; add('#RV-G' + n, `Grammar · Unit ${n}`, `قواعد الوحدة ${n}`, 15, 'next step of your revision path'); }
+    else if (next.id === 'T') add('#RV-GT', 'Guided training', 'التدريب الموجّه', 15, 'next step of your revision path');
+    else if (next.id === 'P') { const k = RVSK.find(([k]) => rvPracPct(k) < 100) || RVSK[0]; add('#EQ-' + k[0], `Exam questions · ${k[1]}`, `أسئلة الامتحانات · ${k[2]}`, 20, 'next step of your revision path'); }
+    else add('#RV-EX', 'A full model exam', 'نموذج امتحان كامل', 150, 'next step of your revision path');
+  }
+  forSkill(order[1]);
+  const c = rvCount();
+  if (c.days != null && c.days <= 21) { const m = (D.exams || []).find(x => x.kind === 'model' && rvB(x.id) == null); if (m) add('#' + m.id, `${m.label} (one part today is fine)`, 'نموذج امتحان — جزء واحد اليوم يكفي', 45, 'the exam is close'); }
+  return out;
+}
+const rvTile = (href, k, t, ar, p, col, sub) => `<a class="tcard rvt" href="${href}" style="--c:${col}"><span class="k">${k}</span><b>${t}</b><span class="ar">${ar}</span>${p != null ? `<span class="rvbar"><i style="width:${p}%"></i></span><small>${p}%${sub ? ' · ' + sub : ''}</small>` : sub ? `<small>${sub}</small>` : ''}</a>`;
+function rvCountHTML(c){ return `<div class="rvcount" id="rvcount">${c.days != null ? `<b>${c.days}</b><span>${c.label}<br><span class="ar">${c.ar}</span></span>` : `<span>${esc(c.label)} · <span class="ar">${c.ar}</span></span>`}<small>${esc(c.sub)}</small></div>`; }
+function rvHome(){
+  setTimeout(async () => { const a = ME; await Promise.all([rvSettings(), ME ? null : pullMe()]); if (location.hash.slice(1) === 'HUB' || !location.hash) { const c = rvCount(), el = $('#rvcount'); if (el) el.outerHTML = rvCountHTML(c); if (!a && ME) route(); } });
+  const st = rvStations(), path = rvAvg(st.map(s => s.p)), sk = skillStats(), all = Object.values(sk).filter(x => x.pct != null), lvl = all.length ? Math.round(all.reduce((a, x) => a + x.pct, 0) / all.length) : null;
+  const today = rvToday();
+  const sec = (s, body, note) => `<section class="rvst ${s.p >= 80 ? 'ok' : ''}" id="rvs-${s.id}"><div class="rvsh"><span class="rvn">${s.p >= 80 ? '✔' : s.n}</span><div><b>${s.icon} ${s.t}</b> <span class="ar">${s.ar}</span>${note ? `<div class="small muted">${note}</div>` : ''}</div>${ring(s.p, 46, 'var(--rv)')}</div><div class="tgrid">${body}</div></section>`;
+  return `<section class="hero sm rvhero"><div><span class="rvtag">🎯 Revision & Exam Prep · المراجعة والاستعداد للامتحان</span>
+      <h1>${ST.name ? 'Ready, ' + esc(ST.name.split(' ')[0]) + '?' : 'Get <span>exam ready</span>.'}</h1>
+      <p>Five stations in order: key words → grammar → guided training → exam questions → full exams. <span class="ar">خمس محطات بالترتيب: الكلمات ← القواعد ← التدريب الموجّه ← أسئلة الامتحانات ← الاختبارات الكاملة.</span></p>
+      ${rvCountHTML(rvCount())}</div>
+      <div class="rvrings"><div>${ring(path, 84, 'var(--gold)')}<div class="small">Revision path<br><span class="ar">مسار المراجعة</span></div></div><div>${ring(lvl, 84, '#fff')}<div class="small">Level <b>${lvlOf(lvl)}</b><br><span class="ar">مستواك</span></div></div></div></section>
+    <div class="panel rvtoday"><h2>📅 What to revise today <span class="ar">ماذا أراجع اليوم؟</span></h2>
+      ${today.length ? `<div class="rvtl">${today.map((x, i) => `<a href="${x.href}"><span class="rvn">${i + 1}</span><span><b>${esc(x.t)}</b><span class="ar">${esc(x.ar)}</span><small>${esc(x.why)}</small></span><span class="pill">${x.min >= 120 ? '2½ h' : '~' + x.min + ' min'}</span></a>`).join('')}</div>` : '<p class="small">All done — sit another full exam. <span class="ar">أنهيت كل شيء، حلّ نموذجًا كاملًا آخر.</span></p>'}</div>
+    <div class="panel rvskills"><h2>📊 How ready am I? <span class="ar">ما مدى جاهزيتي؟</span></h2>
+      <div class="rvsk">${Object.entries(SKN).map(([k, [t, ar, c]]) => { const p = sk[k].pct; return `<div><span><b>${t}</b> <span class="ar">${ar}</span></span><span class="rvbar" style="--c:${c}"><i style="width:${p || 0}%;background:${c}"></i></span><b class="rvp">${p == null ? '–' : p + '%'} ${p == null ? '' : lvlOf(p)}</b></div>`; }).join('')}</div>
+      <p class="small muted">From all your marks on the platform. <span class="ar">من كل درجاتك في المنصة.</span></p></div>
+    ${sec(st[0], [1, 2, 3, 4].map(n => rvTile('#RV-W' + n, 'Unit ' + n, esc(TN[n]), `${RVW(n).length} key words · كلمات مهمة`, rvWordsPct(n), TC[n])).join(''), 'Each unit on one page: word list · matching · spelling · text gaps.')}
+    ${sec(st[1], [1, 2, 3, 4].map(n => rvTile('#RV-G' + n, 'Unit ' + n, RVGL(n).map(c => esc(G[c].title)).join(' · '), 'القواعد + تمارين + حوارات الامتحان', rvGramPct(n), TC[n])).join(''), 'The rules in short, exercises and exam dialogues.')}
+    ${sec(st[2], RVSK.map(([k, t, ar]) => rvTile('#GT-' + k, 'Guided training', t, ar, rvGtPct(k), GCOL[k])).join(''), 'Learn the way to answer each question type, step by step. Writing: build your chart description and e-mails in the Writing Lab.')}
+    ${sec(st[3], RVSK.map(([k, t, ar]) => rvTile('#EQ-' + k, 'Exam questions', t, ar, rvPracPct(k), GCOL[k], k === 'W' ? `${rvPapers(k)} sent` : `${rvPapers(k)} papers done`)).join(''), '2026/2027 mock tasks and past papers by skill, marked at once. Aim for 3 papers in each skill.')}
+    ${sec(st[4], rvTile('#RV-EX', 'Full exams', `${(D.exams || []).filter(x => x.kind === 'model').length} model exams`, 'نماذج كاملة بوقت حقيقي', null, 'var(--ex)', `${rvModels()} done · ${rvUnitTests()} of ${Object.keys(D.tt || {}).length} unit practices`), 'A full exam in 2½ hours, with the timer. Aim for 3 before the exam.')}
+    ${ST.plan !== 'review' ? '<p class="small" style="margin-top:16px"><a href="/#HUB">◀ Back to the full platform · رجوع إلى المنصة</a></p>' : ''}`;
+}
+
+/* ---- 1 · key words of a unit: one page, three games ---- */
+function rvMiss(word){   // three wrong spellings that look right: common spelling traps first, then a missing or swapped letter
+  const w = String(word), parts = w.split(' '), li = parts.reduce((a, p, i) => p.length > parts[a].length ? i : a, 0), base = parts[li], low = base.toLowerCase();
+  const V = 'aeiou', tiers = [new Set(), new Set(), new Set()], put = (t, s) => { if (s && s !== low && s.length > 1 && !THEME_WORDS.has(s)) tiers[t].add(s); };
+  const SUF = [['tion', 'sion'], ['sion', 'tion'], ['ance', 'ence'], ['ence', 'ance'], ['able', 'ible'], ['ible', 'able'], ['ant', 'ent'], ['ent', 'ant'], ['er', 'or'], ['or', 'er'], ['ful', 'full'], ['ly', 'ley'], ['ous', 'us'], ['ise', 'ize'], ['ph', 'f'], ['ck', 'k'], ['ie', 'ei'], ['ei', 'ie'], ['ea', 'ee'], ['ee', 'ea'], ['ai', 'ia'], ['ou', 'ow'], ['ure', 'ur'], ['y', 'ie']];
+  SUF.forEach(([a, b]) => { const i = low.lastIndexOf(a); if (i > 0) put(0, low.slice(0, i) + b + low.slice(i + a.length)); });
+  for (let i = 1; i < low.length - 1; i++) {
+    const c = low[i];
+    if (low[i + 1] === c) put(0, low.slice(0, i) + low.slice(i + 1));
+    else if (!V.includes(c) && /[a-z]/.test(c) && V.includes(low[i - 1] || '') && V.includes(low[i + 1] || '')) put(0, low.slice(0, i) + c + low.slice(i));
+    if (V.includes(c)) put(1, low.slice(0, i) + {a: 'e', e: 'a', i: 'e', o: 'u', u: 'o'}[c] + low.slice(i + 1));
+    if (i < low.length - 2 && low[i] !== low[i + 1] && !V.includes(low[i]) !== !V.includes(low[i + 1])) put(2, low.slice(0, i) + low[i + 1] + low[i] + low.slice(i + 2));
+  }
+  if (low.length > 5) { const k = Math.floor(low.length / 2); put(1, low.slice(0, k) + low.slice(k + 1)); }
+  const fix = s => { const b = /^[A-Z]/.test(base) ? s.charAt(0).toUpperCase() + s.slice(1) : s; return parts.map((p, i) => i === li ? b : p).join(' '); };
+  const out = []; tiers.forEach(t => shuf([...t]).forEach(x => { if (out.length < 3 && !out.includes(x)) out.push(x); }));
+  return out.map(fix);
+}
+/* quiz() has no hook for its result: read it when the result card appears */
+function rvWatchRes(el, cb){
+  const ob = new MutationObserver(() => { const big = el.querySelector('.res .big'); if (!big) return; ob.disconnect(); const [s, mx] = big.textContent.split('/').map(Number); if (mx) cb(s, mx); });
+  ob.observe(el, {childList: true, subtree: true});
+}
+const rvStore = (code, part, pct) => { ST.best = ST.best || {}; if (!((ST.best[code + ':' + part]) >= pct)) { ST.best[code + ':' + part] = pct; save(); } };
+function rvModes(code, RM, first){   // the mode buttons of a revision page: each button runs RM[mode] on a fresh stage
+  setTimeout(() => {
+    const modes = document.querySelectorAll('.rvmodes button');
+    const run = m => { const old = $('#stage'); if (!old) return; const el = old.cloneNode(false); old.replaceWith(el); modes.forEach(b => b.classList.toggle('on', b.dataset.m === m)); tEvent('open', code, m); RM[m](el); };
+    modes.forEach(b => b.onclick = () => { run(b.dataset.m); const s = $('#stage'); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+    run(first);
+  });
+}
+function rvWords(n){
+  const W = RVW(n), code = 'RV-W' + n, c = TC[n];
+  const done = (m, s, mx) => { const pct = mx ? Math.round(100 * s / mx) : 0; rvStore(code, m, pct); setBest(code, rvWordsPct(n)); };
+  const show = (txt, k) => esc(txt).replace(/\[(\d)\]/g, (m, d) => +d === k + 1 ? `<b style="background:var(--soft);padding:0 4px;border-radius:4px">(${d}) ______</b>` : `(${d}) ____`);
+  const RM = {
+    list(el){
+      el.innerHTML = `<div class="rvwl">${W.map(w => `<div class="rvwr"><b>${esc(w.alt || w.w)}</b><span class="small muted">${esc(w.p)}</span>${canSay() ? `<button class="sbtn btn g sm" data-say="${esc(w.w)}" aria-label="Listen">🔊</button>` : '<span></span>'}<span class="ar">${esc(w.ar)}</span><span class="we small">${showEx(w.ex)}</span></div>`).join('')}</div>
+        <p class="small muted">${W.length} key words of Unit ${n}. <span class="ar">الكلمات المهمة فقط من دروس الوحدة.</span></p>`;
+      el.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say)); },
+    match(el){   // every key word, six at a time
+      const all = shuf(W), rounds = []; for (let i = 0; i < all.length; i += 6) rounds.push(all.slice(i, i + 6));
+      if (rounds.length > 1 && rounds[rounds.length - 1].length < 4) { const last = rounds.pop(); rounds[rounds.length - 1] = rounds[rounds.length - 1].concat(last); }
+      let r = 0, miss = 0, tot = 0; const t0 = Date.now();
+      const draw = () => { const round = rounds[r]; let sel = null, found = 0; const L = shuf(round), R = shuf(round);
+        el.innerHTML = `<div class="bar"><i style="width:${100 * r / rounds.length}%"></i></div><p class="small muted">Round ${r + 1} of ${rounds.length} · match each word with its meaning · mistakes: ${miss}</p>
+          <div class="match"><div style="display:grid;gap:8px">${L.map(w => `<button data-w="${esc(w.w)}" data-s="L">${esc(w.w)}</button>`).join('')}</div><div style="display:grid;gap:8px">${R.map(w => `<button class="ar" data-w="${esc(w.w)}" data-s="R">${esc(w.ar)}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`;
+        el.querySelectorAll('.match button').forEach(b => b.onclick = () => {
+          if (b.classList.contains('done')) return;
+          if (!sel || sel.dataset.s === b.dataset.s) { el.querySelectorAll('.match button').forEach(x => x.classList.remove('sel', 'no')); sel = b; b.classList.add('sel'); return; }
+          if (sel.dataset.w === b.dataset.w) { tItem('word', b.dataset.w, true, code); sel.classList.add('done'); b.classList.add('done'); found++; sel = null;
+            if (found === round.length) { tot += round.length; r++; if (r < rounds.length) setTimeout(draw, 500); else finish(); } }
+          else { miss++; tItem('word', (sel.dataset.s === 'L' ? sel : b).dataset.w, false, code); b.classList.add('no'); sel.classList.add('no'); sel = null; } }); };
+      const finish = () => { const s = Math.round((Date.now() - t0) / 1000), pct = Math.round(100 * tot / (tot + miss));
+        done('match', tot, tot + miss); tScore('game:match', code, tot, tot + miss, 'vocab', {seconds: s, mistakes: miss});
+        el.innerHTML = `<div class="res"><div class="big">${pct}%</div><p>All ${tot} key words matched in ${s} seconds with ${miss} mistake${miss === 1 ? '' : 's'}. ${pct >= 80 ? 'Excellent! 🏔' : 'Play again to reach 80%.'}</p><div class="row"><button class="btn" id="again">Play again</button></div></div>`;
+        $('#again', el).onclick = () => RM.match(el); };
+      draw(); },
+    spell(el){
+      const items = shuf(W).slice(0, 12).map(w => { const right = w.w, wrong = rvMiss(right), o = shuf([right, ...wrong]); const b = boldOf(w.ex);
+        return {q: `<span class="ar" style="font-size:22px">${esc(w.ar)}</span> <span class="small muted">(${esc(w.p)})</span>${b && b.toLowerCase() === right.toLowerCase() ? `<div class="small muted" style="font-weight:600;margin-top:6px">${gapOf(w.ex)}</div>` : ''}<div class="small" style="margin-top:6px">Choose the correct spelling. <span class="ar">اختر الكتابة الصحيحة.</span></div>`,
+          opts: o, ans: o.indexOf(right), k: right, kind: 'word'}; }).filter(x => x.opts.length >= 3);
+      quiz(el, items, null, () => RM.spell(el));
+      rvWatchRes(el, (s, mx) => { done('spell', s, mx); tScore('game:spellchoice', code, s, mx, 'vocab'); }); },
+    texts(el){   // three text-gap exercises of the unit, one question per gap
+      const items = shuf(RVT(n)).slice(0, 3).flatMap(([txt, gaps]) => gaps.map(([o, a], k) => ({q: `<div style="font-weight:600;font-size:16px;line-height:1.7">${show(txt, k)}</div><div class="small muted" style="margin-top:6px">Choose the word for gap (${k + 1}).</div>`, opts: o, ans: a, k: o[a], kind: 'word'})));
+      quiz(el, items, null, () => RM.texts(el));
+      rvWatchRes(el, (s, mx) => { done('texts', s, mx); tScore('game:cloze', code, s, mx, 'vocab'); }); }
+  };
+  rvModes(code, RM, 'list');
+  return `<div class="panel" style="--c:${c}"><div class="ph"><span class="code">Unit ${n}</span><h1>Key words · ${esc(TN[n])}</h1><span class="ar">الكلمات المهمة · الوحدة ${n}</span><span class="small muted">${W.length} key words · ${RVT(n).length} text-gap exercises</span></div>
+    <div class="rvdone">${RVWACT.map(([m, t]) => { const b = rvB(`RV-W${n}:${m}`); return `<span class="${b >= 80 ? 'ok' : ''}">${b >= 80 ? '✔' : '○'} ${t.split(' ').slice(1).join(' ')} <b>${b == null ? '–' : b + '%'}</b></span>`; }).join('')}</div>
+    <div class="modes rvmodes"><button data-m="list">📋 Word list · القائمة</button>${RVWACT.map(([m, t, ar]) => `<button data-m="${m}">${t} · <span class="ar">${ar}</span></button>`).join('')}</div>
+    <div id="stage"></div></div>`;
+}
+
+/* ---- 2 · grammar of a unit: the rules in short + exercises + exam dialogues ---- */
+function rvGrammar(n){
+  const codes = RVGL(n), c = TC[n], code = 'RV-G' + n;
+  const done = (part, s, mx) => { const pct = mx ? Math.round(100 * s / mx) : 0; rvStore(code, part, pct); setBest(code, rvGramPct(n)); tScore('rv-grammar', code, s, mx, 'grammar', {part}); };
+  const RM = {
+    rules(el){
+      el.innerHTML = codes.map(g => { const S = G[g]; return `<div class="rvrule" style="--c:${c}"><div class="ph" style="margin-bottom:6px"><span class="code">${g}</span><h2>${esc(S.title)}</h2><span class="ar">${esc(S.ar)}</span></div>${S.summary ? `<div class="sum">${S.summary}</div>` : ''}<p class="small"><a href="#${g}">Full lesson with games · الدرس كاملًا</a></p></div>`; }).join('');
+    },
+    ex(el){   // choose-the-answer questions of every grammar lesson of the unit
+      const per = Math.max(3, Math.ceil(12 / codes.length));
+      const items = shuf(codes.flatMap(g => shuf(G[g].items.map(([q, o, a], i) => ({q: esc(q).replace('____', '<b>_______</b>'), opts: o, ans: a, k: g + ':' + i, kind: 'gram'}))).slice(0, per)));
+      quiz(el, items, null, () => RM.ex(el));
+      rvWatchRes(el, (s, mx) => done('ex', s, mx)); },
+    dlg(el){   // the exam-style dialogues (5 gaps each) of the unit's lessons
+      const D_ = codes.flatMap(g => (G[g].dialogues || []).map(d => ({d, g})));
+      el.innerHTML = `<p class="small muted">Read each dialogue. For each gap choose the correct word. <span class="ar">اختر الكلمة الصحيحة لكل فراغ.</span></p>` +
+        D_.map((x, i) => `<div class="paper dlgw" style="padding:12px 14px;margin-bottom:12px">${dlgBlock(x.d, x.g, i)}</div>`).join('') +
+        `<div class="row"><button class="btn" id="dchk">Check</button><button class="btn g" id="dnew">New try</button></div><div class="fb" id="fb"></div>`;
+      const sels = [...el.querySelectorAll('.dlgw')].map(w => [...w.querySelectorAll('select')]);
+      $('#dnew', el).onclick = () => RM.dlg(el);
+      $('#dchk', el).onclick = () => { let ok = 0, tot = 0;
+        sels.forEach((ss, di) => { const x = D_[di], gl = x.d.lines.map(l => l[1]).join(' ').match(/\{[^{}]+\}/g);
+          ss.forEach((s, i) => { const a = x.d.ans[i], good = s.value !== '' && +s.value === a; tot++; if (good) ok++;
+            s.classList.toggle('ok', good); s.classList.toggle('no', !good); s.disabled = true;
+            tItem('gram', x.g + ':d' + di + '-' + i, good, x.g, s.value === '' ? '' : s.options[s.selectedIndex].text);
+            if (!good) s.insertAdjacentHTML('afterend', `<b style="color:var(--good);font-size:12px"> ✔ ${esc(gl[i].slice(1, -1).split('|')[a])}</b>`); }); });
+        const pct = tot ? Math.round(100 * ok / tot) : 0; $('#dchk', el).disabled = true; done('dlg', ok, tot);
+        $('#fb', el).className = 'fb ' + (pct >= 70 ? 'ok' : 'no'); $('#fb', el).textContent = `${ok} / ${tot} correct` + (pct === 100 ? ' — perfect! 🏔' : pct >= 70 ? '' : ' — read the rules and try again'); };
+    }
+  };
+  rvModes(code, RM, 'rules');
+  const b = k => rvB(`${code}:${k}`);
+  return `<div class="panel" style="--c:${c}"><div class="ph"><span class="code">Unit ${n}</span><h1>Grammar · ${esc(TN[n])}</h1><span class="ar">قواعد الوحدة ${n}</span><span class="small muted">${codes.map(g => esc(G[g].title)).join(' · ')}</span></div>
+    <div class="rvdone"><span class="${b('ex') >= 80 ? 'ok' : ''}">${b('ex') >= 80 ? '✔' : '○'} Exercises <b>${b('ex') == null ? '–' : b('ex') + '%'}</b></span><span class="${b('dlg') >= 80 ? 'ok' : ''}">${b('dlg') >= 80 ? '✔' : '○'} Exam dialogues <b>${b('dlg') == null ? '–' : b('dlg') + '%'}</b></span></div>
+    <p class="small">1 Read the rules → 2 do the exercises → 3 do the exam dialogues. <span class="ar">اقرأ القواعد ← حلّ التمارين ← حلّ حوارات الامتحان.</span></p>
+    <div class="modes rvmodes">${RVGACT.map(([m, t, ar]) => `<button data-m="${m}">${t} · <span class="ar">${ar}</span></button>`).join('')}</div><div id="stage"></div></div>`;
+}
+
+/* ---- 3 · guided training of the four skills ---- */
+function rvGT(){
+  return `<div class="ph"><span class="code" style="background:var(--rv)">Station 3</span><h1>🧭 Guided training</h1><span class="ar">التدريب الموجّه لكل المهارات</span></div>
+    <div class="note small">Five stages for every question type: Watch me → Together → Your turn with help → On your own → Exam ready. Writing is trained step by step in the Writing Lab. <span class="ar">خمس مراحل لكل نوع سؤال: شاهدني ← معًا ← دورك بمساعدة ← وحدك ← جاهز للامتحان. والكتابة تُدرَّب خطوة خطوة في مختبر الكتابة.</span></div>
+    ${RVSK.map(([k, t, ar]) => `<h2 class="rvh2" style="--c:${GCOL[k]}">${t} <span class="ar">${ar}</span> <span class="pill">${rvGtPct(k)}%</span></h2><div class="grid">${GORD[k].map(c => k === 'W' ? gwCard(c) : gtTypeCard(c)).join('')}</div>
+      <p class="small"><a href="#HOW-${k}">🎬 How to Answer · شاهد طريقة الحل</a>${k === 'W' ? ' · <a href="#WRITE">✍ Writing Lab · مختبر الكتابة</a>' : ''}</p>`).join('')}`;
+}
+function rvPR(){
+  return `<div class="ph"><span class="code" style="background:var(--rv)">Station 4</span><h1>📝 Exam practice</h1><span class="ar">التدريب على أسئلة الامتحان</span></div>
+    <div class="note small">The 2026/2027 mock tasks and the past-paper questions, split by skill and marked at once. Do at least 3 papers in each skill. <span class="ar">مهام 2026/2027 وأسئلة الامتحانات السابقة مقسّمة حسب المهارة، والتصحيح فوري. حلّ 3 امتحانات على الأقل في كل مهارة.</span></div>
+    <div class="tgrid">${RVSK.map(([k, t, ar]) => rvTile('#EQ-' + k, PRS[k][3], t, ar, rvPracPct(k), GCOL[k], k === 'W' ? `${rvPapers(k)} sent` : `${rvPapers(k)} of ${practicePapers(k).length} papers`)).join('')}</div>`;
+}
+function rvEX(){
+  const it = x => `<a href="#${x.id}"><span>${esc(x.label)}</span><span class="pill">${rvB(x.id) != null ? rvB(x.id) + '%' : '2½ hours · 60 marks'}</span></a>`;
+  const tt = id => `<a href="#${id}"><span>${esc(D.tt[id].label)}</span><span class="pill">${rvB(id) != null ? rvB(id) + '%' : (D.tt[id].total || 28) + ' items'}</span></a>`;
+  return `<div class="ph"><span class="code" style="background:var(--rv)">Station 5</span><h1>🏁 Final exams</h1><span class="ar">الاختبارات النهائية</span></div>
+    <div class="note small">Sit a full exam like the real day: turn on the timer, answer everything, then check. Send the chart description and the e-mail to your teacher. <span class="ar">حلّ النموذج كأنه يوم الامتحان، وأجب عن كل الأسئلة، ثم صحّح. وأرسل وصف الرسم والرسالة إلى معلمك.</span></div>
+    <h2 class="rvh2">Model exams <span class="ar">نماذج الامتحان</span></h2><div class="panel list" style="padding:0">${(D.exams || []).filter(x => x.kind === 'model').map(it).join('')}</div>
+    <h2 class="rvh2">Unit practices <span class="ar">تدريبات الوحدات</span></h2><div class="panel list" style="padding:0">${Object.keys(D.tt || {}).map(tt).join('')}</div>`;
+}
+/* the menu of the revision page */
+const RVNAV = `<a href="#HUB" data-r="HUB">🎯 Review home</a><a href="#RV-W1" data-r="RV-W">Key words</a><a href="#RV-G1" data-r="RV-G">Grammar</a><a href="#RV-GT" data-r="RV-GT">Guided training</a><a href="#RV-PR" data-r="RV-PR">Exam practice</a><a href="#RV-EX" data-r="RV-EX">Final exams</a>`;
+function rvSetup(){
+  if (!RVM) return;
+  document.body.classList.add('rvm');
+  const nav = $('#nav'); if (nav) nav.innerHTML = RVNAV + (ST.plan === 'review' ? '' : '<a href="/#HUB" class="rvout">◀ Platform</a>');
+  const br = $('#brandb'); if (br) br.innerHTML = 'English <span>Summit</span> 10 <i class="rvchip">Review</i>';
+  document.title = 'English Summit 10 · Review';
+}
+function rvSec(h){
+  if (/^RV-W/.test(h)) return 'RV-W'; if (/^RV-G\d/.test(h)) return 'RV-G';
+  if (/^GT-|^HOW-|^W-/.test(h) || h === 'RV-GT') return 'RV-GT';
+  if (/^EQ-|^PR-/.test(h) || h === 'RV-PR' || (XM[h] && XM[h].kind !== 'model')) return 'RV-PR';
+  if (h === 'RV-EX' || XM[h] || (D.tt && D.tt[h])) return 'RV-EX';
+  return h;
+}
+/* a 'revision only' account opens the revision page */
+function rvPlanCheck(){ if (ST.plan === 'review' && !RVM && decodeURIComponent(location.hash.slice(1)) !== 'TEACHER' && ST.tok) { location.replace(RVBASE + '#HUB'); return true; } return false; }
+
+/* ---- back button on the revision page: every inner page goes back one level ---- */
+const BACKSVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function backOf(h){
+  if (!RVM) return null;
+  let m;
+  if (/^RV-/.test(h) || h === 'PRACTICE' || h === 'EXAMS' || h === 'UNITS' || h === 'WRITE' || h === 'SKILLS' || h === 'BADGES') return ['HUB', 'Review home', 'صفحة المراجعة'];
+  if (/^EQ-[LGRW]$/.test(h) || /^PR-[LGRW]$/.test(h)) return ['RV-PR', 'Exam practice', 'التدريب على الامتحان'];
+  if (/^(?:GT|HOW)-[LGRW]$/.test(h)) return ['RV-GT', 'Guided training', 'التدريب الموجّه'];
+  if ((m = h.match(/^(?:GT|HOW)-(\w+)$/)) && GX.types[m[1]]) return ['GT-' + GX.types[m[1]].skill, 'Guided training', 'التدريب الموجّه'];
+  if ((m = h.match(/^PR-([LGRW])-(.+)$/))) return ['EQ-' + m[1], 'Exam questions', 'أسئلة الامتحانات'];
+  if (/^W-(CH|IE|FE)(-[0-8])?$/.test(h)) return ['GT-W', 'Writing training', 'تدريب الكتابة'];
+  if (D.tt && D.tt[h]) return ['RV-EX', 'Final exams', 'الاختبارات النهائية'];
+  if (XM[h]) return XM[h].kind === 'model' ? ['RV-EX', 'Final exams', 'الاختبارات النهائية'] : ['RV-PR', 'Exam practice', 'التدريب على الامتحان'];
+  if (G[h]) return ['RV-G' + G[h].theme, 'Unit ' + G[h].theme + ' grammar', 'قواعد الوحدة ' + G[h].theme];
+  if (V[h]) return ['RV-W' + V[h].theme, 'Unit ' + V[h].theme + ' key words', 'كلمات الوحدة ' + V[h].theme];
+  if (h === 'HW' || h === 'LIVE' || h === 'WR-FB' || h === 'KEYS') return ['HUB', 'Review home', 'صفحة المراجعة'];
+  return null;
+}
+function addBack(h){
+  const b = backOf(h); if (!b) return;
+  const a = `<a class="backb" href="#${b[0]}" aria-label="Back to ${esc(b[1])}"><span class="bk-i">${BACKSVG}</span><span class="bk-t"><small>Back · رجوع</small><b>${esc(b[1])}</b></span></a>`;
+  const ph = $('#app .ph');   // always at the right end of the page title row
+  if (ph) ph.insertAdjacentHTML('beforeend', a);
+  else $('#app').insertAdjacentHTML('afterbegin', `<div class="backrow">${a}</div>`);
+}
+
+/* ---- teacher: the revision report and the exam dates ---- */
+async function teacherReview(box){
+  const j = await tapi('/api/t/review'); if (!j || !j.students) { box.innerHTML = '<p class="fb no">Could not load.</p>'; return; }
+  const s0 = j.settings || {};
+  const avg = a => a.length ? Math.round(a.reduce((s, x) => s + (x || 0), 0) / a.length) : 0;
+  const mast = (s, c) => GX.types[c].skill === 'W' ? gwOf(s.wl, c) : gtM(Object.assign({b3: 0, b4: 0, b5: 0, rd: 0}, (s.gt || {})[c] || {}));
+  const nm = (s, k) => Math.round(100 * Math.min(k === 'W' ? (s.nsubs || 0) : practicePapers(k).filter(x => s.best[x.id + ':' + k] != null).length, 3) / 3);
+  const row = s => { const b = k => s.best[k];
+    const w = avg([1, 2, 3, 4].map(n => avg(RVWACT.map(([m]) => b(`RV-W${n}:${m}`))))), g = avg([1, 2, 3, 4].map(n => avg([b(`RV-G${n}:ex`), b(`RV-G${n}:dlg`)])));
+    const t = avg(RVSK.map(([k]) => avg(GORD[k].map(c => mast(s, c))))), p = avg(RVSK.map(([k]) => nm(s, k)));
+    const e = (D.exams || []).filter(x => x.kind === 'model' && b(x.id) != null).length;
+    const sk = Object.fromEntries(Object.entries(s.sk).map(([k, v]) => [k, v.m ? Math.round(100 * v.s / v.m) : null]));
+    const lv = Object.values(sk).filter(x => x != null);
+    return {s, w, g, t, p, e, path: avg([w, g, t, p, Math.round(100 * Math.min(e, 3) / 3)]), lvl: lv.length ? avg(lv) : null}; };
+  const R = j.students.map(row).sort((a, b) => a.path - b.path);
+  const NM = (D.exams || []).filter(x => x.kind === 'model').length;
+  const cell = v => `<td><span class="rvbar sm"><i style="width:${v}%"></i></span> ${v}%</td>`;
+  box.innerHTML = `<div class="panel" style="margin-bottom:12px"><h3 class="h2s">📅 Exam dates for the countdown <span class="ar">مواعيد الامتحان للعدّ التنازلي</span></h3>
+      <div class="form"><label>Exams start · بداية الامتحانات<input type="date" id="rvs1" value="${esc(s0.examStart || '')}"></label><label>English exam · امتحان الإنجليزي<input type="date" id="rvs2" value="${esc(s0.examDate || '')}"></label>
+      <label style="flex:1;min-width:220px">Note for students · ملاحظة<input id="rvs3" value="${esc(s0.examNote || '')}" placeholder="e.g. Listening starts at 8:00"></label><button class="btn" id="rvsave">Save</button></div><div class="fb" id="rvsfb"></div>
+      <p class="small muted">Leave the English exam date empty until it is announced: students then see the days to the start of the exams. <span class="ar">اترك تاريخ امتحان الإنجليزي فارغًا حتى يُعلن، وسيرى الطلاب عدد الأيام حتى بداية الامتحانات.</span></p></div>
+    <div class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h3 class="h2s" style="margin:0">🎯 Revision progress <span class="ar">تقدّم الطلاب في المراجعة</span></h3><button class="btn g sm" id="rvcsv">Download CSV</button></div>
+      <p class="small muted">Sorted from the least ready. Path = the five stations · Level = all marks on the platform. Revision-only students are marked 🎯. <span class="ar">مرتّب من الأقل جاهزية. «Path» = المحطات الخمس، و«Level» = كل درجاته في المنصة.</span></p>
+      <div style="overflow-x:auto"><table class="k"><tr><th>Student</th><th>Path</th><th>Key words</th><th>Grammar</th><th>Guided</th><th>Exam Qs</th><th>Full exams</th><th>Level</th><th>Last seen</th></tr>
+      ${R.map(r => `<tr><td><a href="#TEACHER" data-stu="${esc(r.s.user)}"><b>${esc(r.s.name)}</b></a>${r.s.plan === 'review' ? ' 🎯' : ''}<div class="small muted">${esc(r.s.user)}${r.s.cls ? ' · ' + esc(r.s.cls) : ''}</div></td>${cell(r.path)}${cell(r.w)}${cell(r.g)}${cell(r.t)}${cell(r.p)}<td>${r.e} / ${NM}</td><td>${r.lvl == null ? '–' : r.lvl + '% ' + lvlOf(r.lvl)}</td><td class="small">${r.s.last_seen ? new Date(r.s.last_seen).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : '–'}</td></tr>`).join('')}</table></div></div>`;
+  $('#rvsave').onclick = async () => { const r = await tapi('/api/t/settings', {examStart: $('#rvs1').value, examDate: $('#rvs2').value, examNote: $('#rvs3').value});
+    $('#rvsfb').className = 'fb ' + (r && !r.error ? 'ok' : 'no'); $('#rvsfb').textContent = r && !r.error ? 'Saved ✔ Students see it on the revision page.' : 'Not saved.'; };
+  box.querySelectorAll('[data-stu]').forEach(a => a.onclick = e => { e.preventDefault(); TTAB = 'students'; TSTU = a.dataset.stu; route(); });
+  $('#rvcsv').onclick = () => csvDownload('English_Summit_10_revision.csv', [['Name', 'Username', 'Class', 'Package', 'Path %', 'Key words %', 'Grammar %', 'Guided training %', 'Exam questions %', 'Full exams', 'Level %'],
+    ...R.map(r => [r.s.name, r.s.user, r.s.cls || '', r.s.plan === 'review' ? 'revision only' : 'full', r.path, r.w, r.g, r.t, r.p, r.e, r.lvl == null ? '' : r.lvl])]);
+}
+
 /* ---------- router ---------- */
 function route(){
   let h = decodeURIComponent(location.hash.slice(1)) || 'HUB';
@@ -2575,8 +2932,14 @@ function route(){
   let m = h.match(/^L-(\d{4})-(\d)$/); if (m && XM['EX-' + m[1] + '-' + m[2]]) h = 'PR-L-EX-' + m[1] + '-' + m[2];
   m = h.match(/^L-M(\d\d)$/); if (m) h = 'MT-' + m[1];
   m = h.match(/^L-T(\d)$/); if (m) h = 'TT-' + m[1];
+  if (rvPlanCheck()) return;
   let html, sec = h;
-  if (h === 'HUB') html = home();
+  if (h === 'HUB') html = RVM ? rvHome() : home();
+  else if ((m = h.match(/^RV-W([1-4])$/))) html = rvWords(+m[1]);
+  else if ((m = h.match(/^RV-G([1-4])$/))) html = rvGrammar(+m[1]);
+  else if (h === 'RV-GT') html = rvGT();
+  else if (h === 'RV-PR') html = rvPR();
+  else if (h === 'RV-EX') html = rvEX();
   else if (h === 'HW') html = noticesView();
   else if (h === 'UNITS') html = unitsView();
   else if (/^TH-[1-4]$/.test(h)) { html = themePath(+h.slice(3)); sec = 'UNITS'; }
@@ -2610,9 +2973,11 @@ function route(){
   else html = home();
   TTS.stop();
   $('#app').innerHTML = html;
+  if (h !== 'TEACHER') addBack(h);
+  if (RVM) sec = rvSec(h);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === sec));
   window.scrollTo(0, 0); paintBadge();
 }
 addEventListener('hashchange', route);
-route(); gate();
+rvSetup(); route(); gate();
 </script>

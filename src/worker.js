@@ -10,6 +10,8 @@
 //     POST /api/write/submit {type: CH|IE|FE, topic, text, chart (CH only: {title, ylabel, unit, categories, series:[{name, values}]})} · GET /api/write/list
 //   Teacher (header X-Teacher-Key: password; only its SHA-256 is stored here):
 //     GET /api/t/accounts · POST /api/t/accounts/add|reset|status|unbind|delete · POST /api/t/device {id, approve}
+//     POST /api/t/accounts/plan {user, plan: full|review} · POST /api/t/settings {examDate, examStart, examNote} · GET /api/t/review
+//   Public: GET /api/settings -> {examDate, examStart, examNote} (the revision page's countdown)
 //     GET /api/t/state · /api/t/students · /api/t/student?code= · /api/t/class · POST /api/t/notice|delete|live|live/delete|retry
 
 import { DurableObject } from "cloudflare:workers";
@@ -151,8 +153,10 @@ export class Board extends DurableObject {
       CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY, code TEXT, name TEXT, type TEXT, topic TEXT, text TEXT, words INTEGER, created INTEGER, status TEXT, tries INTEGER, result TEXT);
       CREATE TABLE IF NOT EXISTS accounts(user TEXT PRIMARY KEY, name TEXT, cls TEXT, salt TEXT, hash TEXT, temp TEXT, must_change INTEGER, status TEXT, device TEXT, token TEXT, token_t INTEGER, created INTEGER, fails INTEGER DEFAULT 0, lock_until INTEGER DEFAULT 0);
       CREATE INDEX IF NOT EXISTS acc_token ON accounts(token);
-      CREATE TABLE IF NOT EXISTS devreq(id TEXT PRIMARY KEY, user TEXT, device TEXT, ua TEXT, created INTEGER, status TEXT);`);
-    try { this.sql.exec("ALTER TABLE subs ADD COLUMN chart TEXT"); } catch (e) { /* column already there */ }
+      CREATE TABLE IF NOT EXISTS devreq(id TEXT PRIMARY KEY, user TEXT, device TEXT, ua TEXT, created INTEGER, status TEXT);
+      CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);`);   // settings = exam dates for the revision page
+    for (const q of ["ALTER TABLE subs ADD COLUMN chart TEXT", "ALTER TABLE accounts ADD COLUMN plan TEXT DEFAULT 'full'"])
+      try { this.sql.exec(q); } catch (e) { /* column already there */ }
     this.env = env;
   }
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
@@ -171,13 +175,13 @@ export class Board extends DurableObject {
       if (st.user && user.length < 3) { errors.push({ name, why: "username too short" }); continue; }
       if (user && this.rows("SELECT 1 FROM accounts WHERE user=?", user).length) { errors.push({ name, why: "username already used" }); continue; }
       if (!user) { const base = userFromName(name); user = base; let k = 1; while (user.length < 3 || this.rows("SELECT 1 FROM accounts WHERE user=? UNION SELECT 1 FROM students WHERE code=?", user, user).length) user = base + (++k); }
-      const pw = tempPassword();
-      this.sql.exec("INSERT INTO accounts(user,name,cls,must_change,status,created,fails,lock_until) VALUES(?,?,?,1,'active',?,0,0)", user, name, cls, now);
+      const pw = tempPassword(), plan = st.plan === "review" ? "review" : "full";
+      this.sql.exec("INSERT INTO accounts(user,name,cls,must_change,status,created,fails,lock_until,plan) VALUES(?,?,?,1,'active',?,0,0,?)", user, name, cls, now, plan);
       await this.setPassword(user, pw, true);
       const ex = this.rows("SELECT 1 FROM students WHERE code=?", user)[0];
       if (ex) this.sql.exec("UPDATE students SET name=? WHERE code=?", name, user);
       else this.sql.exec("INSERT INTO students(code,name,first_seen,last_seen,minutes,logins) VALUES(?,?,?,?,0,0)", user, name, now, 0);
-      created.push({ user, name, cls, pw });
+      created.push({ user, name, cls, pw, plan });
     }
     return { created, errors };
   }
@@ -207,7 +211,7 @@ export class Board extends DurableObject {
     this.sql.exec("UPDATE accounts SET device=?, token=?, token_t=? WHERE user=?", device, token, now, user);
     this.sql.exec("UPDATE students SET logins=COALESCE(logins,0)+1, last_seen=?, first_seen=CASE WHEN first_seen IS NULL OR first_seen=0 THEN ? ELSE first_seen END WHERE code=?", now, now, user);
     this.sql.exec("INSERT INTO events(code,t,kind,ref,data) VALUES(?,?,?,?,?)", user, now, "login", "", JSON.stringify({ ua }));
-    return { token, user, name: a.name, must_change: !!a.must_change };
+    return { token, user, name: a.name, must_change: !!a.must_change, plan: a.plan === "review" ? "review" : "full" };
   }
   session(token) {
     if (!token || token.length < 20) return null;
@@ -227,8 +231,8 @@ export class Board extends DurableObject {
     const now = Date.now();
     const seen = Object.fromEntries(this.rows("SELECT code, last_seen FROM students").map(r => [r.code, r.last_seen]));
     return {
-      accounts: this.rows("SELECT user,name,cls,status,must_change,temp,device,token,created FROM accounts ORDER BY cls, name COLLATE NOCASE").map(a => ({
-        user: a.user, name: a.name, cls: a.cls, status: a.status, must_change: !!a.must_change, temp: a.must_change ? a.temp : null, device: !!a.device,
+      accounts: this.rows("SELECT user,name,cls,status,must_change,temp,device,token,created,plan FROM accounts ORDER BY cls, name COLLATE NOCASE").map(a => ({
+        user: a.user, name: a.name, cls: a.cls, plan: a.plan === "review" ? "review" : "full", status: a.status, must_change: !!a.must_change, temp: a.must_change ? a.temp : null, device: !!a.device,
         online: !!a.token && (seen[a.user] || 0) > now - 10 * 60000, last_seen: seen[a.user] || 0, created: a.created })),
       requests: this.rows("SELECT d.id, d.user, d.ua, d.created, a.name, a.cls FROM devreq d JOIN accounts a ON a.user=d.user WHERE d.status='pending' ORDER BY d.created DESC") };
   }
@@ -239,6 +243,35 @@ export class Board extends DurableObject {
     return { pw };
   }
   setStatus(user, status) { this.sql.exec("UPDATE accounts SET status=?, token=CASE WHEN ?='stopped' THEN NULL ELSE token END WHERE user=?", status, status, user); return { ok: true }; }
+  setPlan(user, plan) {   // full = whole platform · review = the revision page only
+    plan = plan === "review" ? "review" : "full";
+    this.sql.exec("UPDATE accounts SET plan=? WHERE user=?", plan, user);
+    this.sql.exec("INSERT INTO events(code,t,kind,ref,data) VALUES(?,?,?,?,?)", user, Date.now(), "plan_" + plan, "", "null");
+    return { ok: true };
+  }
+  settings() {
+    const o = { examDate: "", examStart: "2026-12-31", examNote: "" };
+    for (const r of this.rows("SELECT k, v FROM settings")) if (r.k in o) o[r.k] = r.v;
+    return o;
+  }
+  setSettings(b) {
+    const date = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "";
+    const o = { examDate: date(b.examDate), examStart: date(b.examStart), examNote: clip(String(b.examNote || "").trim(), 200) };
+    for (const [k, v] of Object.entries(o)) this.sql.exec("INSERT OR REPLACE INTO settings(k, v) VALUES(?, ?)", k, v);
+    return this.settings();
+  }
+  reviewReport() {   // the revision page: progress saved in each student's state + level per skill
+    const out = [];
+    const st = Object.fromEntries(this.rows("SELECT code, data FROM state").map(r => [r.code, r.data]));
+    for (const a of this.rows("SELECT a.user, a.name, a.cls, a.plan, s.last_seen FROM accounts a LEFT JOIN students s ON s.code=a.user ORDER BY a.cls, a.name COLLATE NOCASE")) {
+      let d = {}; try { d = JSON.parse(st[a.user] || "{}") || {}; } catch (e) {}
+      const best = {}; Object.entries(d.best || {}).forEach(([k, v]) => { if (/^(RV-|MT-|EX-|TT-|MK-|GV-)/.test(k) || /:[LGRW]$/.test(k)) best[k] = v; });
+      const sk = {}; this.rows("SELECT skill, SUM(score) AS s, SUM(max) AS m FROM scores WHERE code=? AND max>0 GROUP BY skill", a.user).forEach(r => sk[r.skill] = { s: r.s, m: r.m });
+      const nsubs = this.rows("SELECT COUNT(*) AS n FROM subs WHERE code=?", a.user)[0].n;
+      out.push({ user: a.user, name: a.name, cls: a.cls, plan: a.plan === "review" ? "review" : "full", last_seen: a.last_seen || 0, best, gt: d.gt || {}, wl: d.wl || {}, sk, nsubs });
+    }
+    return { students: out, settings: this.settings() };
+  }
   unbind(user) { this.sql.exec("UPDATE accounts SET device=NULL, token=NULL WHERE user=?", user); this.sql.exec("UPDATE devreq SET status='closed' WHERE user=? AND status='pending'", user); return { ok: true }; }
   deviceDecision(id, approve) {
     const r = this.rows("SELECT * FROM devreq WHERE id=? AND status='pending'", id)[0]; if (!r) return { error: "not found" };
@@ -285,6 +318,7 @@ export class Board extends DurableObject {
       scores: this.rows("SELECT t,act,ref,skill,theme,score,max FROM scores WHERE code=? ORDER BY t", code),
       items: this.rows("SELECT kind,key,ref,seen,ok,bad,streak,last FROM items WHERE code=?", code),
       student: this.rows("SELECT name,first_seen,last_seen,minutes,logins FROM students WHERE code=?", code)[0] || null,
+      plan: (this.rows("SELECT plan FROM accounts WHERE user=?", code)[0] || {}).plan === "review" ? "review" : "full",
       subs: this.rows("SELECT type,created,result FROM subs WHERE code=? AND status='done'", code).filter(r => Date.now() >= r.created + READY_MS).map(r => ({ type: r.type, t: r.created, score: JSON.parse(r.result).score })) };
   }
   /* ---- teacher views ---- */
@@ -400,6 +434,9 @@ export default {
         if (p === "/api/t/accounts/status") return json(await board.setStatus(user, body.status === "stopped" ? "stopped" : "active"));
         if (p === "/api/t/accounts/unbind") return json(await board.unbind(user));
         if (p === "/api/t/accounts/delete") return json(await board.deleteAccount(user));
+        if (p === "/api/t/accounts/plan") return json(await board.setPlan(user, body.plan));
+        if (p === "/api/t/settings") return json(await board.setSettings(body));
+        if (p === "/api/t/review") return json(await board.reviewReport());
         if (p === "/api/t/device") return json(await board.deviceDecision(clip(body.id, 20), !!body.approve));
         if (p === "/api/t/state") return json(await board.state());
         if (p === "/api/t/notice") {
@@ -420,6 +457,7 @@ export default {
         if (p === "/api/t/class") return json(await board.classView());
         return json({ error: "not found" }, 404);
       }
+      if (p === "/api/settings") return json(await board.settings());   // exam dates (public)
       /* ---- log in ---- */
       if (p === "/api/auth/login") {
         if (req.method !== "POST") return json({ error: "POST only" }, 405);
