@@ -14,7 +14,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 
-const TEACHER_HASH = "a7c878aab84e809241ea86f62aae56a80e45a47fca9f40940c4708a7dcedb8ca";
+const TEACHER_HASH = "6417f4cc6876dc55b9f62fede6e479eda519292244b97455a44e9995c40dac60";
 const READY_MS = 30 * 60 * 1000;   // feedback is shown 30 minutes after sending
 const PW_ALPH = "abcdefghjkmnpqrstuvwxyz23456789";
 const enc = new TextEncoder();
