@@ -165,6 +165,16 @@ table.k th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spa
 .paper .oend{text-align:center;font-weight:700;margin-top:18px}
 .paper .oq.ok{background:#F1FAF3}.paper .oq.no{background:#FFF4F4}
 .paper .ck{font-size:13.5px;font-weight:700;margin-top:4px;color:#2B8A3E}.paper .oq.no .ck{color:#C92A2A}
+/* after submitting: the written reading/listening answers can still be fixed for a few minutes */
+.paper input.ol.edw{border-bottom:1.4px dashed #1971C2;background:#F3F8FF}
+.paper input.ol[readonly]{border-bottom-style:dotted;color:#555;cursor:default}
+.paper textarea.ow.lk{background:#F6F6F6;color:#555;cursor:not-allowed}
+.paper .ck .edh{color:#B36B00}
+.edb{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.5;text-align:left}
+.edb.ok{background:#EAF6EC;border:1px solid #2B8A3E;color:#1D5E2A}
+.edb.cl{background:#F2F2F2;border:1px solid #999;color:#444}
+.edb b{font-weight:800}
+.edb .ar{display:block;font-size:13px;margin-top:4px;font-family:Cairo,Arial,sans-serif}
 .paper audio{margin:4px 0 10px}
 .tts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px;padding:8px 10px;border:1px dashed #999;border-radius:6px}.tts .btn{--c:#173B73}.tts .btn.g{color:#111;background:#f2f2f2}
 .btn.sm{padding:3px 8px;font-size:12px;margin-left:6px}
@@ -1004,9 +1014,35 @@ const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const bub = (name, k, txt) => `<label class="bo"><input type="radio" name="${name}" value="${k}"><span class="bb"></span><span>${rich(txt)}</span></label>`;
 const altsOf = a => { const out = new Set(); String(a).replace(/\([^)]*\/[^)]*\)/g,' ').split('/').forEach(x => { x = x.trim(); if (!x) return; out.add(norm(x.replace(/\(.*?\)/g,''))); out.add(norm(x.replace(/[()]/g,''))); }); return [...out].filter(Boolean); };
 const strip = s => norm(s).replace(/^(in|on|at|because|by|from)? ?(the|a|an)? ?/,'').replace(/^(in|on|at|because|by|from) /,'').trim();
-const shortOk = (v, a) => { const n = strip(v); if (!n) return false; const nw = n.split(' ');
-  return altsOf(a).some(x => { const y = strip(x); if (!y) return false; if (y === n || (n.length > 3 && y.replace(/ /g,'') === n.replace(/ /g,''))) return true;
-    const yw = y.split(' '); return yw.length >= 1 && nw.length <= yw.length + 2 && nw.length > yw.length && (' ' + n + ' ').includes(' ' + y + ' '); }); };
+/* ---- after submitting: the written reading and listening answers can be fixed for a few minutes ---- */
+const EDWIN = 15;                                   // minutes a student may still fix spelling after submitting (change here only)
+const EDITABLE_SEC = {listening: true, reading: true};   // only the written reading/listening answers; writing is never editable
+/* spelling tolerance: capital letters, spaces, punctuation and apostrophes are ignored (norm/strip above);
+   one small typo (a missing, extra, wrong or swapped letter) is forgiven in words of 6+ letters that start the same,
+   and a plural -s does not lose the mark */
+const ed1 = (a, b) => {                              // true when a and b differ by at most one typo
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, err = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++err > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else if (a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; }
+    else { i++; j++; }
+  }
+  return err + (a.length - i) + (b.length - j) <= 1;
+};
+const wEq = (x, y) => x === y || x + 's' === y || y + 's' === x ||
+  (/^[a-z]{6,}$/.test(x) && /^[a-z]{6,}$/.test(y) && x.slice(0, 3) === y.slice(0, 3) && ed1(x, y));
+const shortOk = (v, a) => { const n = strip(v); if (!n) return false;
+  const nw = n.replace(/'/g, '').split(' ').filter(Boolean);
+  return altsOf(a).some(x => { const y = strip(x); if (!y) return false;
+    const yw = y.replace(/'/g, '').split(' ').filter(Boolean);
+    if (y === n || (n.length > 3 && y.replace(/ /g,'') === n.replace(/ /g,''))) return true;
+    if (yw.length === nw.length && yw.every((w, i) => wEq(nw[i], w))) return true;
+    return nw.length <= yw.length + 2 && nw.length > yw.length && (' ' + n + ' ').includes(' ' + y + ' '); }); };
 /* -- listening without a recording: the browser reads the script (two voices for dialogues) -- */
 const TTS = {on: false, stop(){ TTS.on = false; try { speechSynthesis.cancel(); } catch (e) {} }};
 function ttsVoices(){ try { const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); const gb = v.filter(x => /GB|IE|AU/i.test(x.lang)); return gb.length >= 2 ? gb : v; } catch (e) { return []; } }
@@ -1104,7 +1140,16 @@ function examView(x, parts){
     try { draft = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch(e) {}
     const store = () => { try { localStorage.setItem(SKEY, JSON.stringify(draft)); } catch(e) {} syncSoon(); };
     root.querySelectorAll('input[type=radio]').forEach(r => { if (draft[r.name] === r.value) r.checked = true; r.onchange = () => { draft[r.name] = r.value; store(); }; });
-    root.querySelectorAll('input.ol').forEach(i => { i.value = draft[i.name] || ''; i.oninput = () => { draft[i.name] = i.value; store(); }; });
+    root.querySelectorAll('input.ol').forEach(i => {
+      const k = KEY.find(z => 'i' + z.n === i.name);
+      i.value = draft[i.name] || '';
+      let tLog = null;
+      i.dataset.seen = i.value;
+      const log = () => { if (k && sub && editable(k) && i.value !== i.dataset.seen) { const from = i.dataset.seen; i.dataset.seen = i.value; doEdit(k, from, i.value); } };
+      i.oninput = () => { draft[i.name] = i.value; store();
+        if (k && sub && editable(k)) { mark('edit'); clearTimeout(tLog); tLog = setTimeout(log, 1200); } };
+      i.onchange = log;
+    });
     ['w1','w2'].forEach(w => { const t = $('#'+w), c = $('#'+w+'c'); if (!t) return; t.value = draft[w] || ''; const cnt = () => { const k = words(t.value); c.textContent = k + ' words' + (k && k < WMIN[w] ? ' · write at least ' + WMIN[w] : ''); }; cnt(); t.oninput = () => { draft[w] = t.value; store(); cnt(); }; });
     const plays = {};
     root.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const id = b.dataset.play; plays[id] = (plays[id] || 0) + 1;
@@ -1114,7 +1159,39 @@ function examView(x, parts){
     root.querySelectorAll('audio[data-aud]').forEach(a => a.addEventListener('play', () => { if (!a.dataset.logged) { a.dataset.logged = 1; tEvent('audio_play', ref, a.dataset.aud); } }));
     tEvent('open', ref, act);
     let logged = false;
-    const mark = () => {
+    /* ---- submitted? then the written reading/listening answers stay open for EDWIN minutes ---- */
+    let sub = draft.__sub && draft.__sub.t ? draft.__sub : null;
+    const winLeft = () => sub ? Math.max(0, sub.t + EDWIN * 60000 - Date.now()) : 0;
+    const winOpen = () => !!sub && winLeft() > 0;
+    const editable = k => winOpen() && k.t === 'sa' && !!EDITABLE_SEC[k.sec];
+    const clock = ts => new Date(ts).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+    const lock = () => {   // after submitting, nothing changes except the spelling of those written answers
+      root.querySelectorAll('input[type=radio]').forEach(r => { r.disabled = true; });
+      root.querySelectorAll('input.ol').forEach(i => { const k = KEY.find(z => 'i' + z.n === i.name); const ed = !!k && editable(k); i.readOnly = !ed; i.classList.toggle('edw', ed); i.dataset.seen = i.value; });
+      ['w1','w2'].forEach(w => { const t = $('#'+w); if (t) { t.readOnly = true; t.classList.add('lk'); } });
+    };
+    const doEdit = (k, from, to) => {   // one logged change: which item, before → after, when
+      if (String(from) === String(to)) return;
+      draft.__log = (draft.__log || []).concat([{n: k.n, sec: k.sec, from: String(from).slice(0, 120), to: String(to).slice(0, 120), t: Date.now()}]).slice(-40);
+      store();
+      tEvent('exam_edit', ref, {paper: x.id, n: k.n, sec: k.sec, from: String(from).slice(0, 80), to: String(to).slice(0, 80)});
+      tItem('q', x.id + ':' + k.n, !!k.ok, x.id, to);
+      const r = mark('edit');
+      const v = r && r.res && r.res[k.sec];
+      if (v) tScore('exam-edit', ref, v[0], v[1], k.sec, {paper: x.id, item: k.n, edited: true});
+    };
+    let edTick = null;
+    const startTicking = () => {
+      clearInterval(edTick);
+      edTick = setInterval(() => {
+        const el = $('#edleft');
+        if (!sub) { clearInterval(edTick); return; }
+        if (!winOpen()) { clearInterval(edTick); lock(); mark('quiet'); return; }
+        if (!el || !document.body.contains(el)) { clearInterval(edTick); return; }
+        el.textContent = Math.ceil(winLeft() / 60000);
+      }, 20000);
+    };
+    const mark = (mode) => {
       TTS.stop(); root.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
       const res = {}; let tot = 0, max = 0;
       KEY.forEach(k => { const box = $('#q'+k.n), ck = box && box.querySelector('.ck'); let ok, given = '';
@@ -1123,11 +1200,12 @@ function examView(x, parts){
         else { const i = root.querySelector(`input[name=i${k.n}]`); given = i.value; ok = k.over != null ? k.over : shortOk(i.value, k.ans); }
         k.ok = ok; k.given = given;
         if (box) box.classList.toggle('ok', ok), box.classList.toggle('no', !ok);
-        if (ck) ck.innerHTML = ok ? '✔' : (k.t === 'sa' ? `✘ Key: <b>${esc(k.ans)}</b> <button class="btn g sm" data-ov="${k.n}">My answer is correct</button>` : `✘ Answer: <b>${esc(k.txt)}</b>`);
+        if (ck) ck.innerHTML = ok ? '✔' : editable(k) ? '<span class="edh">✘ — you can still edit this answer</span>'
+          : (k.t === 'sa' ? `✘ Key: <b>${esc(k.ans)}</b> <button class="btn g sm" data-ov="${k.n}">My answer is correct</button>` : `✘ Answer: <b>${esc(k.txt)}</b>`);
         res[k.sec] = res[k.sec] || [0,0]; res[k.sec][1]++; if (ok) { res[k.sec][0]++; tot++; } max++; });
       root.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { const k = KEY.find(z => z.n === +b.dataset.ov); k.over = true; logged = false; mark(); });
       const pct = max ? Math.round(100*tot/max) : 0; if (max) setBest(ref, pct);
-      if (!logged) { logged = true; if (max) award(ref, pct);
+      if (!logged && mode !== 'quiet') { logged = true; if (max) award(ref, pct);
         KEY.forEach(k => tItem('q', x.id + ':' + k.n, k.ok, x.id, k.given));
         Object.entries(res).forEach(([s,[a,b]]) => tScore(act, ref, a, b, s, {paper: x.id, label: x.label, wrong: KEY.filter(k => k.sec === s && !k.ok).map(k => k.n)}));
         ['w1','w2'].forEach(w => { const t = $('#'+w); if (t && t.value.trim()) tEvent('exam_writing', ref, {task: w, text: t.value.slice(0, 3000)}); }); }
@@ -1139,19 +1217,35 @@ function examView(x, parts){
       const WCHK = {w1: ['Introduction: “The bar chart shows …” + a second sentence naming the categories under the bars', 'Every category is mentioned with its numbers', 'Highest and lowest values compared', 'Linking words (while, whereas, however …)', 'Conclusion paragraph', '100+ words'],
                     w2: ['Greeting and fixed opening lines', 'First, … Second, … body paragraphs', 'Two linkers in each body paragraph (For example / However / Therefore / Moreover)', 'Every bullet point answered', 'Fixed closing lines and your name', '100+ words']};
       const wm = P.W ? ['w1','w2'].filter(w => x[w] && x[w].model).map(w => `<details style="margin-top:8px;text-align:left"><summary>Writing ${w.slice(1)} · self-check and model answer · نموذج الإجابة</summary><div class="kb"><p class="small"><b>Check your writing:</b></p><ul class="small">${WCHK[w].map(c => `<li>${esc(c)}</li>`).join('')}</ul><p class="small"><b>Model answer:</b></p>${x[w].model.split('\n').filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>`).join('') : '';
-      $('#score').innerHTML = `<div class="res" style="padding:8px"><div class="big">${max ? tot + '/' + max : '✍️'}</div><p>${parts ? (max ? '' : 'Writing is marked with the criteria: compare your texts with the checklist and the model answers, then send them for marking. ') : 'Items 1–45 (writing is marked separately: chart /5 + e-mail /10). '}${Object.entries(res).map(([s,[a,b]])=>`<b>${SN[s]||s}</b> ${a}/${b}`).join(' · ')}</p>
+      const secLine = () => `${Object.entries(res).map(([s,[a,b]])=>`<b>${SN[s]||s}</b> ${a}/${b}`).join(' · ')}`;
+      if (mode === 'edit') {   // a small fix inside the window: update the numbers only, do not rebuild the panel
+        const big = $('#sumbig'), sec = $('#sumsec');
+        if (big) big.textContent = max ? tot + '/' + max : '✍️';
+        if (sec) sec.innerHTML = secLine();
+        return {res, tot, max};
+      }
+      const canFix = KEY.some(k => k.t === 'sa' && !!EDITABLE_SEC[k.sec]);
+      const edbar = sub ? (winOpen() && canFix
+        ? `<div class="edb ok"><b>✔ Submitted at ${clock(sub.t)}.</b> You can still fix the spelling of your reading and listening answers until <b>${clock(sub.t + EDWIN*60000)}</b> (<span id="edleft">${Math.ceil(winLeft()/60000)}</span> min left). The correct answers stay hidden until then, and the writing is locked. <span class="ar">تم التسليم. يمكنك تعديل إجابات القراءة والاستماع المكتوبة فقط (تصحيح الإملاء) حتى ${clock(sub.t + EDWIN*60000)}، ثم تُغلق. الكتابة لا يمكن تعديلها.</span></div>`
+        : `<div class="edb cl"><b>Submitted at ${clock(sub.t)}.</b> The ${EDWIN}-minute editing time has ended — your answers are final. <span class="ar">انتهت فترة تعديل الإجابات، أصبحت إجاباتك نهائية.</span></div>`) : '';
+      $('#score').innerHTML = `${edbar}<div class="res" style="padding:8px"><div class="big" id="sumbig">${max ? tot + '/' + max : '✍️'}</div><p id="sumsec">${parts ? (max ? '' : 'Writing is marked with the criteria: compare your texts with the checklist and the model answers, then send them for marking. ') : 'Items 1–45 (writing is marked separately: chart /5 + e-mail /10). '}${secLine()}</p>
         <p class="small muted">Saved to your record ✔ <span class="ar">حُفظت النتيجة في سجلك</span></p>
-        <div class="row">${wbtn}<button class="btn g" id="rs">Clear my answers</button></div><div class="fb" id="aifb"></div>${wm}${tr}</div>`;
+        <div class="row">${wbtn}${winOpen() ? '' : '<button class="btn g" id="rs">Clear my answers</button>'}</div><div class="fb" id="aifb"></div>${wm}${tr}</div>`;
+      if (winOpen()) startTicking();
       root.parentElement.querySelectorAll('[data-ai]').forEach(b => b.onclick = async () => {
         const w = b.dataset.ai, t = $('#' + w).value, T = TY(w), fb = $('#aifb');
         if (words(t) < 40) { fb.className = 'fb no'; fb.textContent = 'Write at least 40 words first (the exam needs ' + WMIN[w] + ').'; return; }
         b.disabled = true; const j = await api('/api/write/submit', {method: 'POST', body: JSON.stringify({code: ST.code, type: T, topic: x[w + 'topic'] || '', text: t, chart: w === 'w1' && T === 'CH' ? chPayload(x.w1) : undefined})});
         if (j && j.id) { fb.className = 'fb ok'; fb.innerHTML = `Sent ✔ Your mark will be ready at <b>${fmtTime(j.ready_at)}</b> in <a href="#W-${T}-7">Writing Lab · My marked texts</a>.`; tEvent('ai_submit', T, {topic: (x[w + 'topic'] || '').slice(0, 200), words: words(t), from: 'exam'}); }
         else { b.disabled = false; fb.className = 'fb no'; fb.textContent = (j && j.error) || 'Not sent. Check your internet connection.'; } });
-      $('#rs').onclick = () => { if ($('#rs').dataset.sure) { draft = {}; store(); route(); } else { $('#rs').dataset.sure = 1; $('#rs').textContent = 'Tap again to clear'; } };
-      $('#score').scrollIntoView({behavior:'smooth'});
+      if ($('#rs')) $('#rs').onclick = () => { if ($('#rs').dataset.sure) { draft = {}; store(); route(); } else { $('#rs').dataset.sure = 1; $('#rs').textContent = 'Tap again to clear'; } };
+      if (mode !== 'quiet') $('#score').scrollIntoView({behavior:'smooth'});
     };
-    $('#fin').onclick = mark;
+    $('#fin').onclick = () => {
+      if (!sub) { sub = {t: Date.now()}; draft.__sub = sub; store(); tEvent('exam_submit', ref, {paper: x.id, part: parts || 'all'}); }
+      mark(); lock();
+    };
+    if (sub) { logged = true; lock(); mark('quiet'); }   // an already submitted paper opens in review mode
   });
   const back = parts ? `<a class="btn g" style="text-decoration:none" href="#PR-${parts}">◀ All ${({L:'listening', G:'grammar & vocabulary', R:'reading', W:'writing'})[parts]} papers</a>`
     : `<a class="btn g" style="text-decoration:none" href="#${x.kind === 'theme' ? 'TH-' + x.id.slice(3) : 'EXAMS'}">◀ Back</a>`;
@@ -1275,6 +1369,7 @@ async function teacherProfile(box, code){
   const words = p.items.filter(i => i.kind === 'word'), weakW = words.filter(w => w.bad > 0).slice(0, 30), weakQ = p.items.filter(i => i.kind !== 'word' && i.bad > 0 && i.streak === 0).slice(0, 40);
   const units = [1,2,3,4].map(n => { const t = sc.filter(x => x.theme === n && x.max > 0); return {n, pct: pctOf(t.reduce((a, x) => a + x.score, 0), t.reduce((a, x) => a + x.max, 0)), n_: t.length}; });
   const st = p.state ? JSON.parse(p.state) : {};
+  const edits = Object.entries(st.drafts || {}).flatMap(([k, v]) => { try { const d = JSON.parse(v); return (d.__log || []).map(e => Object.assign({ref: k.replace(/^es1[12]x-/, '')}, e)); } catch (x) { return []; } }).sort((a, b) => b.t - a.t).slice(0, 100);
   const refl = p.events.filter(e => e.kind === 'wl_reflection');
   box.innerHTML = `<div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn g sm" id="tback">◀ All students</button></div>
    <h2 style="font-size:24px;margin:6px 0 2px">${esc(s.name || '—')}</h2><div class="small muted">${esc(s.code)} · first seen ${new Date(s.first_seen).toLocaleDateString('en-GB')} · last seen ${ago(s.last_seen)} ago · ${s.minutes || 0} min · ${s.logins || 0} logins</div>
@@ -1288,6 +1383,7 @@ async function teacherProfile(box, code){
      ${sc.map(x => `<tr><td>${new Date(x.t).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</td><td>${esc(x.act)}</td><td>${esc(x.ref)}</td><td>${esc(x.skill)}</td><td>${x.max ? x.score + '/' + x.max + ' (' + pctOf(x.score, x.max) + '%)' : x.score}</td></tr>`).join('')}</table></div></div>
    <div class="panel" style="margin-top:12px"><h3 class="h2s">Writing (${p.subs.length})</h3>${p.subs.map(x => `<details><summary>${x.result ? markOf(x) + '/' + maxOf(x) : x.status} · ${esc(x.topic.slice(0, 70))} <span class="pill">${new Date(x.created).toLocaleDateString('en-GB')}</span></summary><div class="kb">${x.result ? feedbackCard(x.type, x) : `<div class="wessay" style="white-space:pre-wrap">${esc(x.text)}</div>`}</div></details>`).join('') || '<p class="small muted">No texts yet.</p>'}
      ${refl.length ? `<h3 class="h2s" style="margin-top:12px">Comparison notes (stage 6)</h3>${refl.map(e => `<div class="wessay small">${esc((e.data || {}).topic || '')}<br>${Object.entries((e.data || {}).notes || {}).map(([k, v]) => `<b>${esc(k)}</b>: ${esc(v)}`).join('<br>')}</div>`).join('')}` : ''}</div>
+   ${edits.length ? `<div class="panel" style="margin-top:12px"><h3 class="h2s">تعديلات الطالب بعد التسليم (${edits.length})</h3><p class="small muted">Answers the student changed in the written reading/listening items inside the ${EDWIN}-minute window after submitting.</p><div style="overflow-x:auto;max-height:380px"><table class="k"><tr><th>Time</th><th>Paper</th><th>Item</th><th>Before</th><th>After</th></tr>${edits.map(e => `<tr><td class="small">${new Date(e.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="small">${esc(e.ref)}</td><td class="small">${e.n} · ${esc(e.sec || '')}</td><td class="small">${esc(e.from || '—')}</td><td class="small"><b>${esc(e.to || '—')}</b></td></tr>`).join('')}</table></div></div>` : ''}
    <div class="panel" style="margin-top:12px"><h3 class="h2s">Recent actions</h3><div style="overflow-x:auto;max-height:320px"><table class="k">${p.events.slice(0, 120).map(e => `<tr><td class="small">${new Date(e.t).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</td><td class="small">${esc(e.kind)}</td><td class="small">${esc(e.ref)}</td><td class="small">${esc(typeof e.data === 'string' ? e.data : (e.data && (e.data.topic || e.data.task)) || '')}</td></tr>`).join('')}</table></div></div>`;
   $('#tback').onclick = () => { TSTU = null; route(); };
 }
