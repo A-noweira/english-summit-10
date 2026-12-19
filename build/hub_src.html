@@ -1367,7 +1367,7 @@ async function teacherProfile(box, code){
   const subsDone = p.subs.filter(x => x.result); if (subsDone.length) { sk.writing.s = subsDone.reduce((a, x) => a + x.result.score, 0); sk.writing.m = 10 * subsDone.length; }
   const words = p.items.filter(i => i.kind === 'word'), weakW = words.filter(w => w.bad > 0).slice(0, 30), weakQ = p.items.filter(i => i.kind !== 'word' && i.bad > 0 && i.streak === 0).slice(0, 40);
   const units = [1,2,3,4].map(n => { const t = sc.filter(x => x.theme === n && x.max > 0); return {n, pct: pctOf(t.reduce((a, x) => a + x.score, 0), t.reduce((a, x) => a + x.max, 0)), n_: t.length}; });
-  const st = p.state ? JSON.parse(p.state) : {};
+  let st = {}; try { st = (p.state && JSON.parse(p.state)) || {}; } catch (e) { st = {}; }
   const edits = Object.entries(st.drafts || {}).flatMap(([k, v]) => { try { const d = JSON.parse(v); return (d.__log || []).map(e => Object.assign({ref: k.replace(/^es1[12]x-/, '')}, e)); } catch (x) { return []; } }).sort((a, b) => b.t - a.t).slice(0, 100);
   const refl = p.events.filter(e => e.kind === 'wl_reflection');
   box.innerHTML = `<div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn g sm" id="tback">◀ All students</button></div>
