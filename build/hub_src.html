@@ -1188,7 +1188,7 @@ function examView(x, parts){
         if (!winOpen()) { clearInterval(edTick); lock(); mark('quiet'); return; }
         if (!el || !document.body.contains(el)) { clearInterval(edTick); return; }
         el.textContent = Math.ceil(winLeft() / 60000);
-      }, 20000);
+      }, 5000);
     };
     const mark = (mode) => {
       TTS.stop(); root.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
