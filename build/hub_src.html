@@ -3259,7 +3259,7 @@ function txChooser(){
   return `<div class="panel" id="txgrade"><h2 class="h2s">Choose your grade <span class="ar">اختر صفك</span></h2>
     <p class="small muted">Five full trial exams for your grade — no account, no password. <span class="ar">خمسة امتحانات تجريبية كاملة لصفك، بدون حساب وبدون كلمة مرور.</span></p>
     <div class="row" style="justify-content:flex-start">${G.map(([en, ar, url]) => `<a class="btn" style="text-decoration:none" href="${url}">${en} · ${ar}</a>`).join('')}</div>
-    <p class="small" style="margin:12px 0 0;line-height:1.7">📄 Compiled final paper · الورقة النهائية المجمّعة: ${F.map(([n, url]) => `<a href="${url}" style="font-weight:700">Grade ${n}</a>`).join(' · ')}</p></div>`;
+    <p class="small" style="margin:12px 0 0;line-height:1.7">Compiled final paper · الورقة النهائية المجمّعة: ${F.map(([n, url]) => `<a href="${url}" style="font-weight:700">Grade ${n}</a>`).join(' · ')}</p></div>`;
 }
 function txHero() {
   if (TXFIN) return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · SEMESTER ONE</div><h1>Final Exam <span class="ar">الامتحان النهائي</span></h1>
