@@ -3387,13 +3387,14 @@ async function txMarkWriting() {
   if (j && j.id) { S.sid = j.id; S.res.wr = { w1: j.w1, w2: j.w2 };
     S.res.total = S.res.score + ((j.w1 && !j.w1.error) ? j.w1.mark : 0) + ((j.w2 && !j.w2.error) ? j.w2.mark : 0); }
   else S.res.wfail = (j && j.error) || 'offline';
+  if (S.res.wr && S.res.wr.w1 && S.res.wr.w1.error && S.res.wr.w2 && S.res.wr.w2.error) S.res.wpending = true;
   TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
   if (decodeURIComponent(location.hash.slice(1)) === 'RESULT') txRoute('#RESULT');
 }
 const txLevel = p => p >= 90 ? ['Excellent', 'ممتاز', '#2B8A3E'] : p >= 80 ? ['Very good', 'جيد جدًا', '#2F9E44'] : p >= 65 ? ['Good', 'جيد', '#1971C2'] : p >= 50 ? ['Fair', 'مقبول', '#E8590C'] : ['Needs support', 'يحتاج إلى دعم', '#C92A2A'];
 function txWCard(title, ar, r, max, minw) {
   if (!r) return `<div class="txfb2"><h3>✍️ ${title} <span class="ar">${ar}</span></h3><p class="muted">Being marked… <span class="ar">جارٍ تصحيح الكتابة…</span></p></div>`;
-  if (r.error) return `<div class="txfb2"><h3>✍️ ${title} — ?/${max} <span class="ar">${ar}</span></h3><p class="muted">The marking service did not answer. Try “Mark my writing again”. <span class="ar">لم يستجب التصحيح، جرّب «صحّح كتابتي مرة أخرى».</span></p></div>`;
+  if (r.error) return `<div class="txfb2"><h3>✍️ ${title} — <span class="ar">قيد المراجعة</span> <span class="ar">${ar}</span></h3><p><b>The automatic marking is not available now, so your writing will be reviewed by the teacher.</b> It is not marked zero. <span class="ar">التصحيح الآلي غير متاح الآن، وستُراجع كتابتك من المعلم. لم تُحسب صفرًا.</span></p><p class="small muted">Keep this page (or the PDF) and show it to your teacher. <span class="ar">احفظ الصفحة أو ملف PDF وأظهره للمعلم.</span></p></div>`;
   if (r.empty) return `<div class="txfb2"><h3>✍️ ${title} — 0/${max} <span class="ar">${ar}</span></h3><p>Nothing was written. <span class="ar">لم تكتب شيئًا.</span></p></div>`;
   return `<div class="txfb2 txw"><h3>✍️ ${title} — ${r.mark}/${max} <span class="ar">${ar}</span></h3>
     ${r.words < minw ? `<p class="small muted">${r.words} words — the task needs at least ${minw}. <span class="ar">كتبت ${r.words} كلمة والمطلوب ${minw} على الأقل.</span></p>` : ''}
@@ -3404,16 +3405,18 @@ function txWCard(title, ar, r, max, minw) {
 }
 function txResult() {
   if (!TXS || !TXS.res) return txStart();
-  const x = XM[TXS.id] || {}, R = TXS.res, pct = Math.round(100 * R.total / TXMAX), L = txLevel(pct);
+  const x = XM[TXS.id] || {}, R = TXS.res, wp = !!R.wpending;
+  const shown = wp ? R.score : R.total, showMax = wp ? 45 : TXMAX, pct = Math.round(100 * shown / showMax), L = txLevel(pct);
   const rows = TXSEC.map(([k, n, ar]) => `<tr><td>${esc(n)} <span class="ar">${esc(ar)}</span></td><td><b>${R.sec[k][0]}</b>/${R.sec[k][1]}</td><td>${Math.round(100 * R.sec[k][0] / R.sec[k][1])}%</td></tr>`).join('');
   const weak = TXSEC.map(([k, n, ar]) => ({ k, n, ar, p: Math.round(100 * R.sec[k][0] / R.sec[k][1]) })).filter(o => o.p < 80).sort((a, b) => a.p - b.p);
   let tips = '';
   weak.forEach(o => { const t = TXTIP[o.k === 'G' ? 'V' : o.k] || []; if (!t.length) return; tips += `<div class="txfb2"><h3>${o.p < 50 ? '🔴' : '🟠'} ${esc(o.n)} — ${R.sec[o.k][0]}/${R.sec[o.k][1]} <span class="ar">${esc(o.ar)}</span></h3><ul>${t.filter((_, i) => i % 2 === 0).map((en, i) => `<li>${esc(en)} <span class="ar">${esc(t[i * 2 + 1] || '')}</span></li>`).join('')}</ul></div>`; });
-  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · TRIAL EXAM</div><h1>${esc(x.label || 'Trial Exam')} — ${R.total}/${TXMAX}</h1>
+  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · TRIAL EXAM</div><h1>${esc(x.label || 'Trial Exam')} — ${shown}/${showMax}</h1>
     <p>${esc(TXS.name)} · ${esc(TXS.school)} · ${R.timeUp ? 'Time ended · انتهى الوقت' : 'Handed in · تم التسليم'} · ${txClock(R.el)}</p></div></div>
-    <div class="panel txres"><div class="txbigscore" style="--c:${L[2]}"><b>${R.total}</b><span>/${TXMAX}</span><small>${pct}% · ${L[0]} · ${L[1]}</small></div>
+    <div class="panel txres"><div class="txbigscore" style="--c:${L[2]}"><b>${shown}</b><span>/${showMax}</span><small>${pct}% · ${L[0]} · ${L[1]}</small></div>
       <table class="txtab"><tr><th>Section · القسم</th><th>Mark</th><th>%</th></tr>${rows}
-      <tr><td>Writing 1 + 2 <span class="ar">الكتابة</span></td><td><b>${Math.max(0, R.total - R.score)}</b>/15</td><td>${Math.round(100 * Math.max(0, R.total - R.score) / 15)}%</td></tr></table>
+      <tr><td>Writing 1 + 2 <span class="ar">الكتابة</span></td><td>${wp ? '<b>قيد المراجعة</b> · with the teacher' : `<b>${Math.max(0, R.total - R.score)}</b>/15`}</td><td>${wp ? '—' : Math.round(100 * Math.max(0, R.total - R.score) / 15) + '%'}</td></tr></table>
+      ${wp ? `<div class="txfb2" style="border-left-color:#C92A2A"><h3>⚠️ Writing is with the teacher <span class="ar">الكتابة قيد المراجعة عند المعلم</span></h3><p>The automatic marking service is not available right now, so your two writing tasks are <b>not marked zero</b> — the teacher will read them. Your mark above is the 45 objective items only. <span class="ar">خدمة التصحيح الآلي غير متاحة الآن، فمهمتا الكتابة لم تُحسبا صفرًا، وسيقرأهما المعلم. الدرجة أعلاه للأسئلة الموضوعية فقط (45).</span></p></div>` : ''}
       <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="txpdf" style="--c:var(--navy)">⬇ PDF report · تقرير PDF</button>
       <a class="btn g" href="#EXAM">👀 See my marked paper <span class="ar">مراجعة ورقتي</span></a>
       ${R.wfail ? '<button class="btn g" id="txagain">✍️ Mark my writing again · صحّح كتابتي مرة أخرى</button>' : ''}
@@ -3452,6 +3455,5 @@ async function txPdf() {
   } catch (e) { alert('The PDF could not be built on this device. · تعذّر إنشاء التقرير على هذا الجهاز.'); }
   if (b) { b.disabled = false; b.innerHTML = '⬇ PDF report · تقرير PDF'; }
 }
-
 txSetup(); route(); gate();
 </script>
