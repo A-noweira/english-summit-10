@@ -154,12 +154,20 @@ export class Board extends DurableObject {
       CREATE TABLE IF NOT EXISTS accounts(user TEXT PRIMARY KEY, name TEXT, cls TEXT, salt TEXT, hash TEXT, temp TEXT, must_change INTEGER, status TEXT, device TEXT, token TEXT, token_t INTEGER, created INTEGER, fails INTEGER DEFAULT 0, lock_until INTEGER DEFAULT 0);
       CREATE INDEX IF NOT EXISTS acc_token ON accounts(token);
       CREATE TABLE IF NOT EXISTS devreq(id TEXT PRIMARY KEY, user TEXT, device TEXT, ua TEXT, created INTEGER, status TEXT);
+      CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, t INTEGER, ip TEXT, exam TEXT, name TEXT, school TEXT, score REAL, total REAL, sec TEXT, wres TEXT);
       CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);`);   // settings = exam dates for the revision page
     for (const q of ["ALTER TABLE subs ADD COLUMN chart TEXT", "ALTER TABLE accounts ADD COLUMN plan TEXT DEFAULT 'full'"])
       try { this.sql.exec(q); } catch (e) { /* column already there */ }
     this.env = env;
   }
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
+  /* ---- public trial exam (/trial): no account, name + school only ---- */
+  async trialCount(ip) { return this.rows("SELECT COUNT(*) AS n FROM trials WHERE ip=? AND t>?", ip, Date.now() - 3600000)[0].n; }
+  async trialSave(b, ip) {
+    this.sql.exec("INSERT INTO trials(id,t,ip,exam,name,school,score,total,sec,wres) VALUES(?,?,?,?,?,?,?,?,?,?)", b.id, Date.now(), ip, b.exam, b.name, b.school, b.score, b.total, b.sec, b.wres);
+    return { ok: true };
+  }
+  async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total FROM trials ORDER BY t DESC LIMIT 1000"); }
 
   /* ---- accounts ---- */
   async setPassword(user, pw, temp) {
@@ -464,6 +472,27 @@ export default {
         const user = cleanUser(body.user), pw = clip(body.pw, 80);
         if (!user || !pw) return json({ error: "Write your username and password." }, 400);
         return json(await board.login(user, pw, clip(body.device, 80), clip(body.ua, 160)));
+      }
+      /* ---- public trial exam (/trial): save the paper, then mark the two writing tasks at once ---- */
+      if (p === "/api/trial/submit") {
+        if (req.method !== "POST") return json({ error: "POST only" }, 405);
+        const ip = (await sha256hex("trial-ip:" + (req.headers.get("cf-connecting-ip") || ""))).slice(0, 24);
+        if (await board.trialCount(ip) >= 60) return json({ error: "Too many papers from this connection. Try again in an hour. <span class=\"ar\">حاول بعد ساعة.</span>" }, 429);
+        const wc = s => (String(s || "").match(/[A-Za-z0-9’']+/g) || []).length;
+        const w1t = clip(body.w1, 6000), w2t = clip(body.w2, 6000);
+        const s1 = { type: TYPES[body.t1type] ? body.t1type : "CH", topic: clip(body.t1, 600), text: w1t, words: wc(w1t) };
+        const s2 = { type: TYPES[body.t2type] ? body.t2type : "IE", topic: clip(body.t2, 600), text: w2t, words: wc(w2t) };
+        if (s1.type === "CH") s1.chart = cleanChart(body.chart);
+        const pack = (r, max) => (r && !r.error) ? { mark: r.mark, max: r.max, score: r.score, level: r.level, words: r.words, summary: r.summary, summary_ar: r.summary_ar, strengths: r.strengths, next_steps: r.next_steps, mistakes: (r.mistakes || []).slice(0, 25) } : { error: String((r && r.error) || "ai"), mark: 0, max };
+        const runOne = async s => {
+          if (s.words < 5) return { empty: true, mark: 0, max: TYPES[s.type].max, words: s.words, summary: "Nothing was written.", summary_ar: "لم تكتب شيئًا." };
+          try { return pack(await aiGrade(env, s), TYPES[s.type].max); } catch (e) { return { error: String((e && e.message) || e), mark: 0, max: TYPES[s.type].max }; }
+        };
+        const w1 = await runOne(s1), w2 = await runOne(s2);
+        const id = crypto.randomUUID().slice(0, 8);
+        const score = Math.max(0, Math.min(45, Number(body.score) || 0));
+        await board.trialSave({ id, exam: clip(body.exam, 20), name: clip(body.name, 80), school: clip(body.school, 120), score, total: score + (w1.mark || 0) + (w2.mark || 0), sec: JSON.stringify(body.sec || {}), wres: JSON.stringify({ w1, w2 }).slice(0, 60000) }, ip);
+        return json({ id, w1, w2 });
       }
       /* ---- everything else needs a valid session ---- */
       const me = await board.session(req.headers.get("x-session") || "");

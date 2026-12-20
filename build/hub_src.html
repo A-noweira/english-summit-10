@@ -403,6 +403,75 @@ nav.nv a.rvlink{background:var(--gold);color:#16213A;opacity:1}
 </div></header>
 <main class="wrap" id="app"></main>
 
+<style id="txcss">.txm #fin,.txm #score,.txm #xdfin,.txm .phbox,.txm .ph,.txm .tright,.txm .rvlink,.txm #xdock,.txm #inkbar,.txm .backrow{display:none!important}
+.txm .wrap{max-width:1000px}
+.txchip{background:var(--orange)!important;color:#fff!important}
+.txhero{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,var(--navy),#0B1E48);color:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 8px 24px rgba(0,0,0,.14);margin-bottom:14px}
+.txhero img{width:140px;max-width:30%;background:#fff;border-radius:16px;padding:8px 10px}
+.txhero h1{font:800 32px/1.1 "Baloo 2",Arial;margin:4px 0;color:#fff}
+.txhero h1 .ar{font-size:22px;color:#FFE3A0;display:inline-block}
+.txhero p{margin:4px 0;opacity:.94;font-weight:700}
+.txk{font:800 11px "Nunito",Arial;letter-spacing:.22em;color:var(--gold)}
+.txgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start;margin-top:12px}
+.txgrid>*{min-width:0}
+@media(max-width:820px){.txgrid{grid-template-columns:1fr}.txhero{flex-direction:column;text-align:center}.txhero img{max-width:60%}}
+.txexs{display:grid;gap:8px}
+.txex{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.txex b{font:800 16px "Baloo 2",Arial;color:var(--navy)}
+.txex small{display:block;color:var(--muted);font-weight:700}
+.txex.on{border-color:var(--orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 22%,transparent)}
+.txno{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font:800 18px "Baloo 2",Arial}
+.txex.on .txno{background:var(--orange)}
+.txform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.txform label{display:flex;flex-direction:column;gap:4px;font-weight:800}
+.txform input{font:700 16px "Nunito",Arial;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+@media(max-width:560px){.txform{grid-template-columns:1fr}}
+.txbig{font-size:18px!important;padding:13px 22px!important}
+.txrules ul{padding-left:18px;margin:6px 0}
+.txrules li{margin:7px 0}
+.txrules .ar{display:block;color:var(--muted)}
+.txcur{border:2px solid var(--orange)}
+.txold{display:block;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer;color:var(--ink)}
+.txhi{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:17px}
+.txex .pill{margin-left:auto;flex:none}
+.txex .pill.ok{background:var(--good-bg,#E7F5EA);color:var(--good)}
+.txbar{position:sticky;top:0;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 10px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.txb1{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.txwho b{font:800 15px "Baloo 2",Arial;color:var(--navy)}
+.txwho small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.txclock{font:800 20px "Baloo 2",Arial;background:var(--soft);border-radius:999px;padding:4px 14px;color:var(--navy)}
+.txclock.low{background:#FDE8E8;color:#C92A2A}
+.txsteps{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.txsteps button{display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:5px 9px;cursor:pointer;color:var(--ink);white-space:nowrap;font:700 12px "Nunito",Arial}
+.txsteps button i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-style:normal;font-size:11px;font-weight:800}
+.txsteps button.on{border-color:var(--orange);box-shadow:0 0 0 2px color-mix(in srgb,var(--orange) 22%,transparent)}
+.txsteps button.done i{background:var(--good)}
+.txsteps small{display:block;font-size:10px;color:var(--muted)}
+.txpg[hidden]{display:none}
+.txnav{display:flex;justify-content:space-between;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.txconf{border:2px solid var(--orange)}
+.txres{display:block}
+.txbigscore{display:flex;align-items:baseline;gap:8px;background:var(--soft);border-left:6px solid var(--c,var(--navy));border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.txbigscore b{font:800 40px "Baloo 2",Arial;color:var(--c,var(--navy))}
+.txbigscore span{font:800 20px "Baloo 2",Arial;color:var(--muted)}
+.txbigscore small{margin-left:auto;font-weight:800}
+.txtab{width:100%;border-collapse:collapse;margin:8px 0 12px}
+.txtab th,.txtab td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;font-size:14px}
+.txtab th{background:var(--soft);font-weight:800}
+.txtab .ar{display:block;color:var(--muted);font-size:12px}
+.txfb2{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;padding:10px 14px;margin:10px 0}
+.txfb2 h3{margin:0 0 6px;font:800 16px "Baloo 2",Arial;color:var(--navy)}
+.txfb2 h3 .ar{font-weight:700;color:var(--muted);font-size:13px}
+.txmis{width:100%;border-collapse:collapse;margin:6px 0}
+.txmis th,.txmis td{border:1px solid var(--line);padding:4px 6px;font-size:12.5px;vertical-align:top}
+.txmis th{background:var(--soft)}
+.txmis td.bad{color:#C92A2A}
+.txmis td.good{color:#2B8A3E;font-weight:700}
+.txmis .ar{font-size:12px}
+.txw p{margin:4px 0}
+.txhero .txlogo{width:130px;max-width:30%;background:#fff;border-radius:16px;padding:8px 10px;flex:none}
+</style>
+
 <script>
 const D = /*DATA*/null;
 const LOGO = '<path d="M20 178 L100 22 L180 178 Z" fill="#173B73"/><path d="M100 22 L128 76 L114 70 L100 84 L86 70 L72 76 Z" fill="#fff"/><path d="M64 130 H136" stroke="#C98F1F" stroke-width="16" stroke-linecap="round"/><path d="M20 178 L100 22 L180 178" fill="none" stroke="#C98F1F" stroke-width="10" stroke-linejoin="round"/><line x1="100" y1="22" x2="100" y2="-2" stroke="#173B73" stroke-width="5"/><path d="M100 -2 h44 l-8 11 l8 11 h-44 z" fill="#C98F1F"/><text x="120" y="15" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="15" fill="#fff">10</text>';
@@ -598,6 +667,7 @@ function sessionLost(msg){
 }
 async function gate(msg){
   const g = $('#gate');
+  if (TXM) { g.hidden = true; return; }
   if (decodeURIComponent(location.hash.slice(1)) === 'TEACHER') { g.hidden = true; return; }
   const pre = readLoginLink();
   if (pre && ST.code && pre.u !== ST.code) { await flush(); localReset(); }
@@ -3021,6 +3091,7 @@ async function teacherReview(box){
 
 /* ---------- router ---------- */
 function route(){
+  if (TXM) { txRoute(location.hash); return; }
   let h = decodeURIComponent(location.hash.slice(1)) || 'HUB';
   // old links and book QR codes
   const OLD = {THEMES: 'UNITS', GAMES: 'UNITS', AUDIO: 'PR-L', NOTICES: 'HW', BASICS: 'GB', home: 'HUB', vocab: 'UNITS', grammar: 'UNITS', listening: 'PR-L', reading: 'PR-R', writing: 'WRITE', tests: 'EXAMS', students: 'HUB', tasks: 'HW', reviews: 'WRITE', settings: 'HUB'};
@@ -3076,5 +3147,311 @@ function route(){
   window.scrollTo(0, 0); paintBadge();
 }
 addEventListener('hashchange', route);
-rvSetup(); route(); gate();
+/* ================= Public trial exam: /trial (no account: name + school, a 2½-hour timer, one part per page, mark + feedback + PDF) ================= */
+const TXM = /^\/trial\/?$/.test(location.pathname);
+const TXDUR = 150 * 60 * 1000;          // 150 minutes — the Semester One paper
+const TXMAX = 60, TXPASS = 30;          // 60 marks, a fair pass line for practice
+const TXPAGES = [['L', 'Listening', 'الاستماع', '1–15'], ['G', 'Grammar & Vocabulary', 'القواعد والمفردات', '16–25'], ['R1', 'Reading 1', 'القراءة 1', '26–35'],
+  ['R2', 'Reading 2', 'القراءة 2', '36–45'], ['W', 'Writing', 'الكتابة', 'W1 · W2']];
+const TXSEC = [['L', 'Listening', 'الاستماع', 1, 15], ['G', 'Grammar', 'القواعد', 16, 20], ['V', 'Vocabulary', 'المفردات', 21, 25],
+  ['R1', 'Reading 1 · choice + gap-fill', 'القراءة 1', 26, 35], ['R2', 'Reading 2 · short answers + True / False', 'القراءة 2', 36, 45]];
+const TXTIP = {
+  L: ['Read the items before the recording starts and guess the kind of answer: a number, a day, a name, a place.', 'اقرأ الأسئلة قبل التشغيل وتوقّع نوع الإجابة: رقم، يوم، اسم، مكان.',
+    'The speakers use other words than the question (paraphrase): listen for the meaning, not the same word.', 'المتحدث يقول المعنى بكلمات أخرى غير كلمات السؤال، فاستمع للمعنى.',
+    'Short answers: not more than four words or a number, and check the spelling in the second listening.', 'الإجابة القصيرة: أربع كلمات أو رقم فقط، وراجع الإملاء في الاستماع الثاني.'],
+  V: ['Read the whole sentence and decide the kind of word that fits: noun, verb or adjective.', 'اقرأ الجملة كاملة وحدّد نوع الكلمة المطلوبة: اسم أم فعل أم صفة.',
+    'Look at the words before and after the gap: a / an / the → noun; to → verb; very / so → adjective.', 'انظر للكلمات قبل الفراغ وبعده: a / the ← اسم، to ← فعل، very ← صفة.'],
+  R1: ['Task One: read the question first, then find the sentence that answers it — the right option uses other words than the text.', 'المهمة الأولى: اقرأ السؤال ثم ابحث عن الجملة التي تجيب عنه، والخيار الصحيح بكلمات مختلفة عن النص.',
+    'Task Two: the gap-fill answer is copied from the text, two words at most.', 'المهمة الثانية: انقل إجابة الفراغ من النص، كلمتان على الأكثر.'],
+  R2: ['Task One: copy a short answer from the text (not more than four words or a number).', 'المهمة الأولى: انقل إجابة قصيرة من النص (أربع كلمات أو رقم).',
+    'Task Two: compare every detail for True / False — if one detail is different, it is False.', 'المهمة الثانية: قارن كل تفصيلة في صح/خطأ، وإذا اختلفت تفصيلة واحدة فالإجابة False.']
+};
+let TXS = (() => { try { return JSON.parse(localStorage.getItem('es10-trial') || 'null'); } catch (e) { return null; } })();
+let TXH = (() => { try { return JSON.parse(localStorage.getItem('es10-trialh') || '[]'); } catch (e) { return []; } })();
+let TXME = (() => { try { return JSON.parse(localStorage.getItem('es10-trialme') || 'null'); } catch (e) { return null; } })();
+const txSave = () => { try { localStorage.setItem('es10-trial', JSON.stringify(TXS)); localStorage.setItem('es10-trialh', JSON.stringify(TXH.slice(-20))); } catch (e) {} };
+const txMeSave = () => { try { localStorage.setItem('es10-trialme', JSON.stringify(TXME)); } catch (e) {} };
+let TXT = null;
+const txExams = () => (D.exams || []).filter(x => x.kind === 'trial');
+const txClock = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const txWords = s => (String(s || '').match(/[A-Za-z0-9’']+/g) || []).length;
+const txAnswered = (root, n) => { const r = root.querySelector(`input[name=i${n}]:checked`); if (r) return true; const t = root.querySelector(`input[name=i${n}]`); return !!(t && t.value.trim()); };
+function txSetup() {
+  if (!TXM) return;
+  document.body.classList.add('txm');
+  const nav = $('#nav'); if (nav) nav.innerHTML = '<a href="#HUB" data-r="HUB">Trial exam · الامتحان التجريبي</a>';
+  const br = $('.brand b'); if (br) br.innerHTML = 'English <span>Summit</span> 10 <i class="rvchip txchip">Trial exam</i>';
+  document.title = 'English Summit 10 · Trial exam · الامتحان التجريبي';
+}
+/* the answer key of a paper, in the order and numbering of the exam page */
+function txKey(x) {
+  const K = []; let n = 0;
+  const add = (sec, q, opts, ans, extra) => K.push(Object.assign({ n: ++n, sec, q, opts, ans }, extra || {}));
+  x.l1.items.forEach(([q, o, a]) => add('L', q, o, a));
+  x.l2.p1.forEach(([q, a]) => add('L', q, null, a));
+  x.l2.p2.forEach(([s, tf]) => add('L', s, ['True', 'False'], tf ? 0 : 1));
+  const RX = /\{([^{}]+\|[^{}]+)\}/g; let gi = 0;
+  x.grm.lines.forEach(([sp, t]) => {
+    [...t.matchAll(RX)].forEach(g => { const o = g[1].split('|'); const a = x.grm.ans[gi++]; add('G', `${sp} ${t.replace(RX, '____')}`, o, a); });
+  });
+  const sents = x.vcb.body.split(/(?<=[.!?])\s+/);
+  x.vcb.opts.forEach((o, i) => { const s = sents.find(z => z.includes(`{${i + 1}}`)) || '';
+    add('V', s.replace(/\{(\d+)\}/g, (m, d) => +d === i + 1 ? '____' : x.vcb.opts[d - 1][x.vcb.ans[d - 1]]), o, x.vcb.ans[i]); });
+  x.r1.mcq.forEach(([q, o, a]) => add('R1', q, o, a));
+  x.r1.comp.forEach(([q, a]) => add('R1', q, null, a));
+  x.r2.short.forEach(([q, a]) => add('R2', q, null, a));
+  x.r2.tf.forEach(([s, tf]) => add('R2', s, ['True', 'False'], tf ? 0 : 1));
+  return K;
+}
+/* short answers: the platform's rules — lower case, short forms opened, no punctuation, (…) optional, 'a / b' alternatives */
+const txNorm = s => String(s || '').toLowerCase().replace(/[\u2019\u2018`\u00b4]/g, "'")
+  .replace(/\bwon't\b/g, 'will not').replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not')
+  .replace(/n't\b/g, ' not').replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have').replace(/'re\b/g, ' are').replace(/\bi'm\b/g, 'i am')
+  .replace(/'d\b/g, ' had').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const txVariants = a => {
+  const out = [];
+  String(a).split('/').forEach(p => { p = p.trim(); if (!p) return; out.push(p);
+    const m = p.match(/\(([^()]*)\)/);
+    if (m) { const pre = p.slice(0, m.index), post = p.slice(m.index + m[0].length); out.push((pre + m[1] + post).trim(), (pre + post).trim()); } });
+  return out;
+};
+const txSame = (val, ans) => {
+  const v = txNorm(val); if (!v) return false;
+  const strip = x => x.replace(/^(in|on|at|the|a|an) /, '');
+  const vs = txVariants(ans).map(txNorm).filter(Boolean);
+  if (vs.includes(v) || vs.map(strip).includes(strip(v))) return true;
+  const vd = v.replace(/[^0-9]/g, '');
+  if (vd && vs.some(x => x.replace(/[^0-9]/g, '') === vd)) return true;
+  return false;
+};
+const txPageOf = s => ({ L: 0, G: 1, V: 1, R1: 2, R2: 3 })[s];
+/* put the student's answers and the ticks back on the paper (after a hand-in) */
+function txRestore(root) {
+  const K = txKey(XM[TXS.id]), R = TXS.res; if (!R) return;
+  K.forEach(k => {
+    const el = root.querySelector('#q' + k.n); if (!el) return;
+    const good = !!R.ok[k.n];
+    el.classList.toggle('ok', good); el.classList.toggle('no', !good);
+    if (k.opts) { const s = root.querySelector(`input[name=i${k.n}][value="${R.ans[k.n]}"]`); if (s) s.checked = true; }
+    else { const i = root.querySelector(`input[name=i${k.n}]`); if (i) { i.value = R.ans[k.n] || ''; i.readOnly = true; } }
+    if (!good) { const ck = el.querySelector('.ck'); if (ck) ck.innerHTML = '\u2718 Answer: <b>' + esc(k.opts ? k.opts[k.ans] : k.ans) + '</b>'; }
+  });
+  root.querySelectorAll('input[type=radio]').forEach(r => { r.disabled = true; });
+}
+function txRoute(h) {
+  if (!TXM) return;
+  const app = $('#app');
+  if (h === '#EXAM') { app.innerHTML = txExam(); return; }
+  if (h === '#RESULT') { app.innerHTML = txResult(); txResultWire(); return; }
+  app.innerHTML = txStart(); txStartWire();
+}
+function txHero() {
+  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · SEMESTER ONE</div><h1>Trial Exam <span class="ar">الامتحان التجريبي</span></h1>
+    <p>A full paper written to the 2026/2027 specifications — open for every Grade 10 student. <span class="ar">امتحان كامل مطابق لمواصفات 2026/2027، متاح لجميع طلبة الصف العاشر.</span></p></div></div>`;
+}
+function txStart() {
+  const xs = txExams(), cur = TXS && !TXS.done && TXS.id ? TXS : null;
+  const prev = TXH.filter(h => !TXME || h.name === TXME.name).slice().reverse().slice(0, 8);
+  if (!TXME || TXME.edit) {
+    setTimeout(() => {
+      if (TXME) { $('#txn').value = TXME.name; $('#txsc').value = TXME.school; }
+      $('#txreg').onclick = () => {
+        const name = $('#txn').value.trim().replace(/\s+/g, ' '), school = $('#txsc').value.trim().replace(/\s+/g, ' ');
+        if (name.split(' ').length < 2 || school.length < 3) { $('#txfb').className = 'fb no'; $('#txfb').innerHTML = 'Write your full name (at least two names) and your school. <span class="ar">اكتب اسمك الكامل (اسمين على الأقل) واسم مدرستك.</span>'; return; }
+        TXME = { name, school }; txMeSave(); txRoute('');
+      };
+    });
+    return txHero() + `<div class="txgrid"><div class="panel"><h2 class="h2s">Register to start <span class="ar">سجّل لتبدأ</span></h2>
+      <p class="small muted">Only your name and school — no password. <span class="ar">اسمك ومدرستك فقط، بدون كلمة مرور.</span></p>
+      <div class="form txform"><label>Full name · الاسم الكامل<input id="txn" autocomplete="name" maxlength="80" placeholder="e.g. Ahmed Salim Al Harthy"></label>
+      <label>School · المدرسة<input id="txsc" maxlength="120" placeholder="e.g. Khalid bin Al-Walid School"></label></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn txbig" id="txreg" style="--c:var(--orange)">Continue ▶ <span class="ar">متابعة</span></button></div><div class="fb" id="txfb"></div></div>
+      <div class="panel"><h3 class="h2s" style="font-size:18px">What you get <span class="ar">ماذا تحصل</span></h3><ul class="txrules">
+      <li>5 full trial exams · 2½ hours each · mark, feedback and a PDF report. <span class="ar">5 امتحانات كاملة، ساعتان ونصف لكل امتحان، مع الدرجة والتغذية الراجعة وتقرير PDF.</span></li>
+      <li>60 marks: listening 15 · grammar 5 · vocabulary 5 · reading 20 · writing 15. <span class="ar">60 درجة: استماع 15 · قواعد 5 · مفردات 5 · قراءة 20 · كتابة 15.</span></li>
+      <li>Your writing is marked with feedback on every mistake. <span class="ar">تُصحَّح كتابتك مع ملاحظات على كل خطأ.</span></li></ul></div></div>`;
+  }
+  setTimeout(() => {
+    let pick = (cur && cur.id) || (xs.find(x => !TXH.some(h => h.id === x.id && h.name === TXME.name)) || xs[0]).id;
+    const paint = () => document.querySelectorAll('[data-tx]').forEach(b => b.classList.toggle('on', b.dataset.tx === pick));
+    document.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { pick = b.dataset.tx; paint(); }); paint();
+    $('#txgo').onclick = () => {
+      try { ['es10x-', 'es10i-'].forEach(p => localStorage.removeItem(p + pick)); } catch (e) {}
+      TXS = { id: pick, name: TXME.name, school: TXME.school, start: Date.now(), page: 0, pt: [0, 0, 0, 0, 0] }; txSave(); location.hash = '#EXAM';
+    };
+    $('#txedit').onclick = () => { TXME.edit = true; txRoute(''); };
+    const c = $('#txcont'); if (c) c.onclick = () => { location.hash = '#EXAM'; };
+    document.querySelectorAll('[data-txold]').forEach(b => b.onclick = () => { const h = TXH.find(z => z.at === +b.dataset.txold); if (h) { TXS = h; txSave(); location.hash = '#RESULT'; } });
+  });
+  const card = x => { const n = +x.id.slice(3), d = TXH.filter(h => h.res && h.id === x.id && h.name === TXME.name).reduce((m, h) => Math.max(m, h.res.total), -1);
+    return `<button type="button" class="txex" data-tx="${x.id}"><span class="txno">${n}</span><span><b>${esc(x.label)}</b><small>${esc((x.l1.intro || '').replace(/^You are going to hear /, '').replace(/\.$/, ''))}</small></span>${d >= 0 ? `<span class="pill ${d >= TXPASS ? 'ok' : ''}">${d}/60</span>` : ''}</button>`; };
+  return txHero() + `<div class="txhi"><span>👋 Welcome, <b>${esc(TXME.name.split(' ')[0])}</b> <span class="ar">أهلًا ${esc(TXME.name.split(' ')[0])}</span> · <small>${esc(TXME.school)}</small></span><button class="btn g sm" id="txedit">✎ Change · تعديل</button></div>
+    ${cur ? `<div class="panel txcur"><b>You have a paper in progress · لديك امتحان لم يكتمل</b><p class="small">${esc((XM[cur.id] || {}).label || '')} · time left <b>${txClock(cur.start + TXDUR - Date.now())}</b></p><button class="btn" id="txcont" style="--c:var(--orange)">Continue the exam ▶ · أكمل الامتحان</button></div>` : ''}
+    <div class="txgrid"><div class="panel">
+      <h2 class="h2s">Choose a paper <span class="ar">اختر الامتحان</span></h2><div class="txexs">${xs.map(card).join('')}</div>
+      <div class="row" style="justify-content:flex-start"><button class="btn txbig" id="txgo" style="--c:var(--orange)">Start the exam ▶ <span class="ar">ابدأ الامتحان</span></button></div>
+      <div class="txrules"><ul>
+      <li><b>2½ hours · 60 marks.</b> The timer starts when you press <i>Start</i> and does not stop. <span class="ar">المدة ساعتان ونصف، ويبدأ المؤقت عند الضغط على «ابدأ» ولا يتوقف.</span></li>
+      <li><b>5 pages:</b> Listening · Grammar & Vocabulary · Reading 1 · Reading 2 · Writing. <span class="ar">كل جزء في صفحة، وتتنقل بزر التالي والسابق.</span></li>
+      <li>Your answers are saved on this device; when the time ends, the paper is handed in by itself. <span class="ar">تُحفظ إجاباتك على جهازك، وعند انتهاء الوقت يُسلَّم الامتحان تلقائيًا.</span></li></ul></div>
+    </div><div>${prev.length ? `<div class="panel"><h3 class="h2s" style="font-size:16px">Your results <span class="ar">نتائجك</span></h3>${prev.map(h => `<button type="button" class="txold" data-txold="${h.at}"><b>${esc((XM[h.id] || {}).label || h.id)}</b> · ${h.res ? h.res.total + '/60' : ''} <small>${new Date(h.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></button>`).join('')}</div>` : ''}</div></div>`;
+}
+function txStartWire() {}
+function txExam() {
+  const x = XM[TXS.id]; if (!x) { TXS = null; txSave(); return txStart(); }
+  const html = examView(x);
+  setTimeout(() => {
+    const root = $('#paper'); if (!root) return;
+    const kids = [...root.children]; let pg = -1; const groups = TXPAGES.map(() => []);
+    kids.forEach(el => {
+      if (el.matches('.ohd,.ocv')) { el.remove(); return; }
+      if (el.matches('.obh')) { const t = el.textContent; pg = /^Listening/.test(t) ? 0 : /^(Grammar|Vocabulary)/.test(t) ? 1 : /^Reading 1/.test(t) ? 2 : /^Reading 2/.test(t) ? 3 : /^Writing/.test(t) ? 4 : pg; }
+      else if (el.matches('.oend')) { pg = 4; }
+      if (pg >= 0) groups[pg].push(el);
+    });
+    groups.forEach((g, i) => { const w = document.createElement('div'); w.className = 'txpg'; w.dataset.pg = i; g.forEach(el => w.appendChild(el));
+      w.insertAdjacentHTML('beforeend', `<div class="txnav">${i ? `<button type="button" class="btn g" data-txp="${i - 1}">◀ Back · السابق</button>` : '<span></span>'}${i < TXPAGES.length - 1 ? `<button type="button" class="btn" data-txp="${i + 1}" style="--c:var(--navy)">Next: ${TXPAGES[i + 1][1]} ▶ <span class="ar">التالي</span></button>` : `<button type="button" class="btn" id="txhand" style="--c:var(--orange)">Hand in the exam ✓ <span class="ar">سلّم الامتحان</span></button>`}</div>`);
+      root.appendChild(w); });
+    [...document.querySelectorAll('#app > .row')].forEach(el => {
+      if (el.querySelector('#fin')) el.style.display = 'none';
+      else if (el.querySelector('a[href^="#"]')) el.remove();
+    });
+    const bar = document.createElement('div'); bar.className = 'txbar'; bar.id = 'txbar';
+    bar.innerHTML = `<div class="txb1"><span class="txwho"><b>${esc(TXS.name)}</b><small>${esc(TXS.school)} · ${esc(x.label)}</small></span><span class="txclock" id="txclock" title="Time left · الوقت المتبقي">⏱ <b>${txClock(TXS.start + TXDUR - Date.now())}</b></span></div>
+      <div class="txsteps">${TXPAGES.map(([k, t, ar, it], i) => `<button type="button" data-txp="${i}"><i>${i + 1}</i><span>${t}<small>${it}</small></span></button>`).join('')}</div>`;
+    root.parentElement.insertBefore(bar, root);
+    const show = i => { i = Math.max(0, Math.min(TXPAGES.length - 1, i)); TXS.page = i; txSave();
+      root.querySelectorAll('.txpg').forEach(p => p.hidden = +p.dataset.pg !== i);
+      bar.querySelectorAll('.txsteps button').forEach((b, j) => b.classList.toggle('on', j === i));
+      txPaintSteps(root); if (root._inkAll) root._inkAll(); window.dispatchEvent(new Event('resize')); };
+    window.TXGO = n => { const q = root.querySelector('#q' + n); const p = q && q.closest('.txpg'); if (p && p.hidden) show(+p.dataset.pg); };
+    document.querySelectorAll('[data-txp]').forEach(b => b.onclick = () => { show(+b.dataset.txp); window.scrollTo({ top: 0 }); });
+    root.addEventListener('change', () => txPaintSteps(root)); root.addEventListener('input', () => txPaintSteps(root));
+    const hb = $('#txhand'); if (hb) hb.onclick = () => txConfirm(root);
+    if (TXS.done && TXS.res) txRestore(root);
+    show(TXS.page || 0);
+    clearInterval(TXT); TXT = setInterval(() => { const left = TXS.start + TXDUR - Date.now(), c = $('#txclock');
+      if (!c) { clearInterval(TXT); return; }
+      c.querySelector('b').textContent = txClock(left); c.classList.toggle('low', left < 10 * 60000);
+      if (!document.hidden && TXS.pt) { TXS.pt[TXS.page] = (TXS.pt[TXS.page] || 0) + 1; if (Date.now() % 5 < 1) txSave(); }
+      if (left <= 0) { clearInterval(TXT); txSubmit(root, true); } }, 1000);
+    addEventListener('pagehide', txSave);
+  });
+  return html;
+}
+function txPaintSteps(root) {
+  const K = txKey(XM[TXS.id]); const bar = $('#txbar'); if (!bar) return;
+  TXPAGES.forEach(([k], i) => { const ns = K.filter(z => txPageOf(z.sec) === i).map(z => z.n), done = ns.filter(n => txAnswered(root, n)).length;
+    const wdone = i === 4 ? ['w1', 'w2'].filter(w => $('#' + w) && txWords($('#' + w).value) >= 20).length : 0;
+    const b = bar.querySelectorAll('.txsteps button')[i]; if (!b) return;
+    const full = i === 4 ? wdone === 2 : done === ns.length; b.classList.toggle('done', full); b.querySelector('i').textContent = full ? '✓' : i + 1; });
+}
+function txConfirm(root) {
+  const K = txKey(XM[TXS.id]), un = K.filter(k => !txAnswered(root, k.n)).map(k => k.n);
+  let box = $('#txrev5');
+  if (!box) { box = document.createElement('div'); box.id = 'txrev5'; root.parentElement.insertBefore(box, root); }
+  const wl = ['w1', 'w2'].map(w => txWords(($('#' + w) || {}).value || ''));
+  box.innerHTML = `<div class="panel xrev txconf"><b>Hand in the exam? · هل تريد تسليم الامتحان؟</b>
+    ${un.length ? `<p>⬜ <b>${un.length}</b> items not answered · أسئلة لم تُجب: ${un.map(n => `<button type="button" class="xchip" data-go="${n}">${n}</button>`).join('')}</p>` : '<p>✔ All 45 items are answered. · أجبت عن كل الأسئلة.</p>'}
+    <p>✍️ Writing 1: <b>${wl[0]}</b> words · Writing 2: <b>${wl[1]}</b> words ${wl.some(v => v < 100) ? '<span class="small muted">(at least 100 words · ١٠٠ كلمة على الأقل)</span>' : ''}</p>
+    <p class="small muted">After you hand in, you cannot change your answers. <span class="ar">بعد التسليم لا يمكنك تغيير إجاباتك.</span></p>
+    <div class="row" style="justify-content:flex-start"><button type="button" class="btn" id="txyes" style="--c:var(--orange)">Yes, hand in · نعم، سلّم الآن</button><button type="button" class="btn g" id="txno">Go back · رجوع</button></div></div>`;
+  box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { box.innerHTML = ''; const q = root.querySelector('#q' + b.dataset.go); const p = q && q.closest('.txpg'); if (p) { const btns = document.querySelectorAll('[data-txp]'); btns.forEach(x => { if (+x.dataset.txp === +p.dataset.pg) x.click(); }); } q && q.scrollIntoView({ block: 'center' }); });
+  $('#txno').onclick = () => { box.innerHTML = ''; };
+  $('#txyes').onclick = () => txSubmit(root, false);
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function txSubmit(root, timeUp) {
+  if (TXS.done || TXS.sending) return; TXS.sending = true;
+  clearInterval(TXT);
+  const x = XM[TXS.id], K = txKey(x);
+  const ans = {}, ok = {};
+  K.forEach(k => {
+    if (k.opts) { const s = root.querySelector(`input[name=i${k.n}]:checked`); ans[k.n] = s ? +s.value : null; ok[k.n] = !!s && +s.value === k.ans; }
+    else { const i = root.querySelector(`input[name=i${k.n}]`); ans[k.n] = i ? i.value.trim() : ''; ok[k.n] = txSame(ans[k.n], k.ans); }
+  });
+  const sec = {}; TXSEC.forEach(([k, , , a, b]) => { sec[k] = [0, b - a + 1]; for (let n = a; n <= b; n++) if (ok[n]) sec[k][0]++; });
+  const score = Object.values(ok).filter(Boolean).length, w1 = ($('#w1') || {}).value || '', w2 = ($('#w2') || {}).value || '';
+  const el = Math.min(TXDUR, Date.now() - TXS.start);
+  TXS.res = { score, sec, ans, ok, w1, w2, el, timeUp, wr: null, total: score }; TXS.done = true; TXS.sending = false; TXS.at = Date.now();
+  TXH = TXH.filter(h => h.at !== TXS.at).concat([TXS]); txSave();
+  txMarkWriting();
+  location.hash = '#RESULT';
+}
+async function txMarkWriting() {
+  const S = TXS, x = XM[S.id]; if (!S || !S.res || S.res.wr) return;
+  const body = { exam: S.id, name: S.name, school: S.school, score: S.res.score, max: 45, sec: S.res.sec, w1: S.res.w1, w2: S.res.w2,
+    t1: (x.w1 && x.w1.title) ? ('Describe the chart: ' + x.w1.title) : '', t2: (x.w2 && x.w2.task) ? (x.w2.situation + ' ' + x.w2.task).slice(0, 600) : '',
+    t1type: x.w1type || 'CH', t2type: x.w2type || 'IE', chart: x.w1type === 'CH' ? x.w1 : null, el: Math.round(S.res.el / 1000) };
+  const j = API_OK ? await api('/api/trial/submit', { method: 'POST', body: JSON.stringify(body) }) : null;
+  if (j && j.id) { S.sid = j.id; S.res.wr = { w1: j.w1, w2: j.w2 };
+    S.res.total = S.res.score + ((j.w1 && !j.w1.error) ? j.w1.mark : 0) + ((j.w2 && !j.w2.error) ? j.w2.mark : 0); }
+  else S.res.wfail = (j && j.error) || 'offline';
+  TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
+  if (decodeURIComponent(location.hash.slice(1)) === 'RESULT') txRoute('#RESULT');
+}
+const txLevel = p => p >= 90 ? ['Excellent', 'ممتاز', '#2B8A3E'] : p >= 80 ? ['Very good', 'جيد جدًا', '#2F9E44'] : p >= 65 ? ['Good', 'جيد', '#1971C2'] : p >= 50 ? ['Fair', 'مقبول', '#E8590C'] : ['Needs support', 'يحتاج إلى دعم', '#C92A2A'];
+function txWCard(title, ar, r, max, minw) {
+  if (!r) return `<div class="txfb2"><h3>✍️ ${title} <span class="ar">${ar}</span></h3><p class="muted">Being marked… <span class="ar">جارٍ تصحيح الكتابة…</span></p></div>`;
+  if (r.error) return `<div class="txfb2"><h3>✍️ ${title} — ?/${max} <span class="ar">${ar}</span></h3><p class="muted">The marking service did not answer. Try “Mark my writing again”. <span class="ar">لم يستجب التصحيح، جرّب «صحّح كتابتي مرة أخرى».</span></p></div>`;
+  if (r.empty) return `<div class="txfb2"><h3>✍️ ${title} — 0/${max} <span class="ar">${ar}</span></h3><p>Nothing was written. <span class="ar">لم تكتب شيئًا.</span></p></div>`;
+  return `<div class="txfb2 txw"><h3>✍️ ${title} — ${r.mark}/${max} <span class="ar">${ar}</span></h3>
+    ${r.words < minw ? `<p class="small muted">${r.words} words — the task needs at least ${minw}. <span class="ar">كتبت ${r.words} كلمة والمطلوب ${minw} على الأقل.</span></p>` : ''}
+    <p>${esc(r.summary || '')}</p>${r.summary_ar ? `<p class="ar" dir="rtl">${esc(r.summary_ar)}</p>` : ''}
+    ${r.strengths && r.strengths.length ? `<p><b>Strengths:</b> ${r.strengths.map(esc).join(' · ')}</p>` : ''}
+    ${r.mistakes && r.mistakes.length ? `<table class="txmis"><tr><th>You wrote</th><th>Better</th><th>Why · السبب</th></tr>${r.mistakes.slice(0, 12).map(m => `<tr><td class="bad">${esc(m.wrong)}</td><td class="good">${esc(m.correct)}</td><td class="ar" dir="rtl">${esc(m.why_ar || m.type || '')}</td></tr>`).join('')}</table>` : ''}
+    ${r.next_steps && r.next_steps.length ? `<p><b>Next time:</b></p><ul>${r.next_steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</div>`;
+}
+function txResult() {
+  if (!TXS || !TXS.res) return txStart();
+  const x = XM[TXS.id] || {}, R = TXS.res, pct = Math.round(100 * R.total / TXMAX), L = txLevel(pct);
+  const rows = TXSEC.map(([k, n, ar]) => `<tr><td>${esc(n)} <span class="ar">${esc(ar)}</span></td><td><b>${R.sec[k][0]}</b>/${R.sec[k][1]}</td><td>${Math.round(100 * R.sec[k][0] / R.sec[k][1])}%</td></tr>`).join('');
+  const weak = TXSEC.map(([k, n, ar]) => ({ k, n, ar, p: Math.round(100 * R.sec[k][0] / R.sec[k][1]) })).filter(o => o.p < 80).sort((a, b) => a.p - b.p);
+  let tips = '';
+  weak.forEach(o => { const t = TXTIP[o.k === 'G' ? 'V' : o.k] || []; if (!t.length) return; tips += `<div class="txfb2"><h3>${o.p < 50 ? '🔴' : '🟠'} ${esc(o.n)} — ${R.sec[o.k][0]}/${R.sec[o.k][1]} <span class="ar">${esc(o.ar)}</span></h3><ul>${t.filter((_, i) => i % 2 === 0).map((en, i) => `<li>${esc(en)} <span class="ar">${esc(t[i * 2 + 1] || '')}</span></li>`).join('')}</ul></div>`; });
+  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · TRIAL EXAM</div><h1>${esc(x.label || 'Trial Exam')} — ${R.total}/${TXMAX}</h1>
+    <p>${esc(TXS.name)} · ${esc(TXS.school)} · ${R.timeUp ? 'Time ended · انتهى الوقت' : 'Handed in · تم التسليم'} · ${txClock(R.el)}</p></div></div>
+    <div class="panel txres"><div class="txbigscore" style="--c:${L[2]}"><b>${R.total}</b><span>/${TXMAX}</span><small>${pct}% · ${L[0]} · ${L[1]}</small></div>
+      <table class="txtab"><tr><th>Section · القسم</th><th>Mark</th><th>%</th></tr>${rows}
+      <tr><td>Writing 1 + 2 <span class="ar">الكتابة</span></td><td><b>${Math.max(0, R.total - R.score)}</b>/15</td><td>${Math.round(100 * Math.max(0, R.total - R.score) / 15)}%</td></tr></table>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="txpdf" style="--c:var(--navy)">⬇ PDF report · تقرير PDF</button>
+      <a class="btn g" href="#EXAM">👀 See my marked paper <span class="ar">مراجعة ورقتي</span></a>
+      ${R.wfail ? '<button class="btn g" id="txagain">✍️ Mark my writing again · صحّح كتابتي مرة أخرى</button>' : ''}
+      <button class="btn g" id="txnew">🔁 Another trial exam · امتحان آخر</button></div></div>
+    <div id="txfb2">${txWCard('Writing 1 · Chart description', 'الكتابة 1 · وصف الشارت', R.wr && R.wr.w1, 5, 100)}${txWCard('Writing 2 · E-mail', 'الكتابة 2 · رسالة', R.wr && R.wr.w2, 10, 100)}</div>
+    ${tips}<div class="panel"><p class="small muted">English Summit 10 · الأستاذ محمد إمام · 93270518 · english-summit-10.a-noweira.workers.dev/trial</p></div>`;
+}
+function txResultWire() {
+  const b = $('#txpdf'); if (b) b.onclick = txPdf;
+  const a = $('#txagain'); if (a) a.onclick = () => { if (TXS.res) TXS.res.wfail = false; txMarkWriting(); };
+  const n = $('#txnew'); if (n) n.onclick = () => { location.hash = ''; };
+}
+function txAnsText(k, v) { if (k.opts) return v == null ? '—' : k.opts[v]; return v || '—'; }
+function txReportHtml() {
+  const x = XM[TXS.id] || {}, K = txKey(x), R = TXS.res, L = txLevel(Math.round(100 * R.total / TXMAX));
+  const qrows = K.map(k => { const ok = R.ok[k.n], mine = txAnsText(k, R.ans[k.n]), right = k.opts ? k.opts[k.ans] : k.ans;
+    return `<tr class="${ok ? 'ok' : 'no'}"><td>${k.n}</td><td>${esc((k.text || k.q || '').slice(0, 220))}</td><td>${esc(mine)}</td><td>${ok ? '✔' : esc(right)}</td></tr>`; }).join('');
+  const secs = TXSEC.map(([k, n]) => `<tr><td>${esc(n)}</td><td>${R.sec[k][0]}/${R.sec[k][1]}</td></tr>`).join('');
+  const wr = ['w1', 'w2'].map((w, i) => { const r = R.wr && R.wr[w]; if (!r || r.error) return '';
+    return `<h3>Writing ${i + 1} — ${r.mark}/${i ? 10 : 5}</h3><p>${esc(r.summary || '')}</p>${r.summary_ar ? `<p dir="rtl">${esc(r.summary_ar)}</p>` : ''}
+      ${r.mistakes && r.mistakes.length ? `<table><tr><th>You wrote</th><th>Better</th><th>Why</th></tr>${r.mistakes.slice(0, 30).map(m => `<tr><td>${esc(m.wrong)}</td><td>${esc(m.correct)}</td><td dir="rtl">${esc(m.why_ar || '')}</td></tr>`).join('')}</table>` : ''}`; }).join('');
+  return `<h1>English Summit 10 · ${esc(x.label || '')}</h1><p><b>${esc(TXS.name)}</b> · ${esc(TXS.school)} · ${new Date(TXS.at || Date.now()).toLocaleString('en-GB')}</p>
+    <h2>${R.total}/60 — ${Math.round(100 * R.total / TXMAX)}% (${L[0]})</h2><table><tr><th>Section</th><th>Mark</th></tr>${secs}<tr><td>Writing</td><td>${Math.max(0, R.total - R.score)}/15</td></tr></table>
+    ${wr}<h2>Every question · كل سؤال</h2><table><tr><th>#</th><th>Question</th><th>Your answer</th><th>Correct</th></tr>${qrows}</table>`;
+}
+async function txPdf() {
+  const b = $('#txpdf'); if (b) { b.disabled = true; b.textContent = 'Preparing the PDF…'; }
+  try {
+    if (!window.html2pdf) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/lib/html2pdf.bundle.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const w = document.createElement('div'); w.style.cssText = 'font:13px/1.45 Arial,sans-serif;color:#111;padding:10px';
+    w.innerHTML = `<style>table{width:100%;border-collapse:collapse;margin:6px 0 12px}td,th{border:1px solid #bbb;padding:3px 5px;font-size:11px;vertical-align:top}th{background:#eee}h1{font-size:20px;color:#123}h2{font-size:15px;margin:12px 0 4px}h3{font-size:13px;margin:10px 0 3px}tr.no td{background:#fff2f2}tr.ok td{background:#f4fff4}</style>` + txReportHtml();
+    document.body.appendChild(w);
+    const name = `Trial_Exam_${TXS.id}_${String(TXS.name).replace(/[^\p{L}\p{N}]+/gu, '_')}.pdf`;
+    await window.html2pdf().set({ margin: [8, 8, 10, 8], filename: name, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(w).save();
+    w.remove();
+  } catch (e) { alert('The PDF could not be built on this device. · تعذّر إنشاء التقرير على هذا الجهاز.'); }
+  if (b) { b.disabled = false; b.innerHTML = '⬇ PDF report · تقرير PDF'; }
+}
+
+txSetup(); route(); gate();
 </script>
