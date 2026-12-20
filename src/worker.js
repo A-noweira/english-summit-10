@@ -155,8 +155,8 @@ export class Board extends DurableObject {
       CREATE INDEX IF NOT EXISTS acc_token ON accounts(token);
       CREATE TABLE IF NOT EXISTS devreq(id TEXT PRIMARY KEY, user TEXT, device TEXT, ua TEXT, created INTEGER, status TEXT);
       CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, t INTEGER, ip TEXT, exam TEXT, name TEXT, school TEXT, score REAL, total REAL, sec TEXT, wres TEXT);
-    this.sql.exec("CREATE TABLE IF NOT EXISTS visits(day TEXT, page TEXT, n INTEGER, PRIMARY KEY(day, page))");   // visitor counter: one aggregated row per page per day (no IP, no cookies)
       CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);`);   // settings = exam dates for the revision page
+    this.sql.exec("CREATE TABLE IF NOT EXISTS visits(day TEXT, page TEXT, n INTEGER, PRIMARY KEY(day, page))");   // visitor counter: one aggregated row per page per day (no IP, no cookies)
     for (const q of ["ALTER TABLE subs ADD COLUMN chart TEXT", "ALTER TABLE accounts ADD COLUMN plan TEXT DEFAULT 'full'"])
       try { this.sql.exec(q); } catch (e) { /* column already there */ }
     this.env = env;
