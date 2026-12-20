@@ -1171,18 +1171,19 @@ function examView(x, parts){
     h += inst(`<u><b>Part Two</b></u>: <i>Listen. Are the statements <b><u>True</u></b> or <b><u>False</u></b>? Shade in the bubble</i> (${B}) <i>under the correct option.</i>`) + tfT(x.l2.p2, 'listening');
   }
   if (P.G && (x.grm || x.vcb)) n = Math.max(n, 15);
-  if (P.G && x.grm) {
+  const gvG = () => { if (!(P.G && x.grm)) return;
     const g0 = n + 1; let gi = 0;
     const gl = x.grm.lines.map(([sp,t]) => `<div class="odl"><b>${esc(sp)}</b><span>${esc(t).replace(/\{([^{}]+\|[^{}]+)\}/g, (m, g) => { const k = ++n; const a = x.grm.ans[gi++]; const o = g.split('|'); KEY.push({n:k, sec:'grammar', t:'mc', ans:a, txt:o[a], opts:o});
         return `<span class="gq" id="q${k}"><sup>(${k})</sup>${o.map((p,j)=>`<label class="bo in"><input type="radio" name="i${k}" value="${j}"><span class="bb"></span><b>${esc(p)}</b></label>`).join(' / ')}</span>`; })}</span></div>`).join('');
     h += bar('Grammar', g0, n, 5) + inst(`<i>Read the dialogue. For each item, shade in the bubble</i> (${B}) <i>next to the correct word.</i>`) + `<div class="obx">${gl}</div>`;
-  }
-  if (P.G && x.vcb) {
+  };
+  const gvV = () => { if (!(P.G && x.vcb)) return;
     if (!x.grm) n = Math.max(n, 20);
     const v0 = n;
     h += bar('Vocabulary', v0 + 1, v0 + x.vcb.opts.length, 5) + inst(`<i>Read the text. For each gap, shade in the bubble</i> (${B}) <i>next to the correct word.</i>`) + `<div class="obx ovt">${rich(x.vcb.body).replace(/\{(\d+)\}/g, (m,d) => `<span class="ogp">(${v0 + +d})</span>`)}</div>`;
     x.vcb.opts.forEach((o,i) => { n++; KEY.push({n, sec:'vocab', t:'mc', ans:x.vcb.ans[i], txt:o[x.vcb.ans[i]], opts:o}); h += `<div class="oq" id="q${n}"><div class="on">${n}.</div><div class="ob"><div class="oo c${o.length}">${o.map((p,k)=>bub('i'+n,k,p)).join('')}</div><div class="ck"></div></div></div>`; });
-  }
+  };
+  if (x.vfirst) { gvV(); gvG(); } else { gvG(); gvV(); }
   if (P.R && (x.r1 || x.r2)) n = Math.max(n, 25);
   const rtext = r => `<div class="obx otx">${r.title ? `<div class="otl">${esc(r.title)}</div>` : ''}${r.text.map(p=>`<p>${rich(p)}</p>`).join('')}</div>`;
   if (P.R && x.r1) {
@@ -3148,12 +3149,15 @@ function route(){
 }
 addEventListener('hashchange', route);
 /* ================= Public trial exam: /trial (no account: name + school, a 2½-hour timer, one part per page, mark + feedback + PDF) ================= */
-const TXM = /^\/trial\/?$/.test(location.pathname);
+const TXM = /^\/(trial|final)\/?$/.test(location.pathname);
+const TXFIN = /^\/final\/?$/.test(location.pathname);
 const TXDUR = 150 * 60 * 1000;          // 150 minutes — the Semester One paper
 const TXMAX = 60, TXPASS = 30;          // 60 marks, a fair pass line for practice
 const TXPAGES = [['L', 'Listening', 'الاستماع', '1–15'], ['G', 'Grammar & Vocabulary', 'القواعد والمفردات', '16–25'], ['R1', 'Reading 1', 'القراءة 1', '26–35'],
   ['R2', 'Reading 2', 'القراءة 2', '36–45'], ['W', 'Writing', 'الكتابة', 'W1 · W2']];
-const TXSEC = [['L', 'Listening', 'الاستماع', 1, 15], ['G', 'Grammar', 'القواعد', 16, 20], ['V', 'Vocabulary', 'المفردات', 21, 25],
+const TXSEC = TXFIN ? [['L', 'Listening', 'الاستماع', 1, 15], ['V', 'Vocabulary', 'المفردات', 16, 20], ['G', 'Grammar', 'القواعد', 21, 25],
+  ['R1', 'Reading 1 · choice + gap-fill', 'القراءة 1', 26, 35], ['R2', 'Reading 2 · short answers + True / False', 'القراءة 2', 36, 45]]
+  : [['L', 'Listening', 'الاستماع', 1, 15], ['G', 'Grammar', 'القواعد', 16, 20], ['V', 'Vocabulary', 'المفردات', 21, 25],
   ['R1', 'Reading 1 · choice + gap-fill', 'القراءة 1', 26, 35], ['R2', 'Reading 2 · short answers + True / False', 'القراءة 2', 36, 45]];
 const TXTIP = {
   L: ['Read the items before the recording starts and guess the kind of answer: a number, a day, a name, a place.', 'اقرأ الأسئلة قبل التشغيل وتوقّع نوع الإجابة: رقم، يوم، اسم، مكان.',
@@ -3172,16 +3176,17 @@ let TXME = (() => { try { return JSON.parse(localStorage.getItem('es10-trialme')
 const txSave = () => { try { localStorage.setItem('es10-trial', JSON.stringify(TXS)); localStorage.setItem('es10-trialh', JSON.stringify(TXH.slice(-20))); } catch (e) {} };
 const txMeSave = () => { try { localStorage.setItem('es10-trialme', JSON.stringify(TXME)); } catch (e) {} };
 let TXT = null;
-const txExams = () => (D.exams || []).filter(x => x.kind === 'trial');
+const txExams = () => (D.exams || []).filter(x => x.kind === (TXFIN ? 'final' : 'trial'));
 const txClock = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const txWords = s => (String(s || '').match(/[A-Za-z0-9’']+/g) || []).length;
 const txAnswered = (root, n) => { const r = root.querySelector(`input[name=i${n}]:checked`); if (r) return true; const t = root.querySelector(`input[name=i${n}]`); return !!(t && t.value.trim()); };
 function txSetup() {
   if (!TXM) return;
   document.body.classList.add('txm');
-  const nav = $('#nav'); if (nav) nav.innerHTML = '<a href="#HUB" data-r="HUB">Trial exam · الامتحان التجريبي</a>';
-  const br = $('.brand b'); if (br) br.innerHTML = 'English <span>Summit</span> 10 <i class="rvchip txchip">Trial exam</i>';
-  document.title = 'English Summit 10 · Trial exam · الامتحان التجريبي';
+  const nm = TXFIN ? 'Final exam · الامتحان النهائي' : 'Trial exam · الامتحان التجريبي';
+  const nav = $('#nav'); if (nav) nav.innerHTML = `<a href="#HUB" data-r="HUB">${nm}</a>`;
+  const br = $('.brand b'); if (br) br.innerHTML = `English <span>Summit</span> 10 <i class="rvchip txchip">${TXFIN ? 'Final exam' : 'Trial exam'}</i>`;
+  document.title = TXFIN ? 'English Summit 10 · Final exam · الامتحان النهائي' : 'English Summit 10 · Trial exam · الامتحان التجريبي';
 }
 /* the answer key of a paper, in the order and numbering of the exam page */
 function txKey(x) {
@@ -3190,13 +3195,14 @@ function txKey(x) {
   x.l1.items.forEach(([q, o, a]) => add('L', q, o, a));
   x.l2.p1.forEach(([q, a]) => add('L', q, null, a));
   x.l2.p2.forEach(([s, tf]) => add('L', s, ['True', 'False'], tf ? 0 : 1));
-  const RX = /\{([^{}]+\|[^{}]+)\}/g; let gi = 0;
-  x.grm.lines.forEach(([sp, t]) => {
-    [...t.matchAll(RX)].forEach(g => { const o = g[1].split('|'); const a = x.grm.ans[gi++]; add('G', `${sp} ${t.replace(RX, '____')}`, o, a); });
-  });
-  const sents = x.vcb.body.split(/(?<=[.!?])\s+/);
-  x.vcb.opts.forEach((o, i) => { const s = sents.find(z => z.includes(`{${i + 1}}`)) || '';
-    add('V', s.replace(/\{(\d+)\}/g, (m, d) => +d === i + 1 ? '____' : x.vcb.opts[d - 1][x.vcb.ans[d - 1]]), o, x.vcb.ans[i]); });
+  const addG = () => { const RX = /\{([^{}]+\|[^{}]+)\}/g; let gi = 0;
+    x.grm.lines.forEach(([sp, t]) => {
+      [...t.matchAll(RX)].forEach(g => { const o = g[1].split('|'); const a = x.grm.ans[gi++]; add('G', `${sp} ${t.replace(RX, '____')}`, o, a); });
+    }); };
+  const addV = () => { const sents = x.vcb.body.split(/(?<=[.!?])\s+/);
+    x.vcb.opts.forEach((o, i) => { const s = sents.find(z => z.includes(`{${i + 1}}`)) || '';
+      add('V', s.replace(/\{(\d+)\}/g, (m, d) => +d === i + 1 ? '____' : x.vcb.opts[d - 1][x.vcb.ans[d - 1]]), o, x.vcb.ans[i]); }); };
+  if (x.vfirst) { addV(); addG(); } else { addG(); addV(); }
   x.r1.mcq.forEach(([q, o, a]) => add('R1', q, o, a));
   x.r1.comp.forEach(([q, a]) => add('R1', q, null, a));
   x.r2.short.forEach(([q, a]) => add('R2', q, null, a));
@@ -3245,7 +3251,17 @@ function txRoute(h) {
   if (h === '#RESULT') { app.innerHTML = txResult(); txResultWire(); return; }
   app.innerHTML = txStart(); txStartWire();
 }
+function txChooser(){
+  const G = [['Grade 10', 'الصف العاشر', 'https://english-summit-10.a-noweira.workers.dev/final'],
+             ['Grade 11', 'الصف الحادي عشر', 'https://english-summit-11.a-noweira.workers.dev/final'],
+             ['Grade 12', 'الصف الثاني عشر', 'https://english-summit.a-noweira.workers.dev/final']];
+  return `<div class="panel" id="txgrade"><h2 class="h2s">Choose your grade <span class="ar">اختر صفك</span></h2>
+    <p class="small muted">Your final exam opens on your grade's platform. <span class="ar">امتحانك النهائي يفتح على منصّة صفك.</span></p>
+    <div class="row" style="justify-content:flex-start">${G.map(([en, ar, url]) => `<a class="btn" style="text-decoration:none" href="${url}">${en} · ${ar}</a>`).join('')}</div></div>`;
+}
 function txHero() {
+  if (TXFIN) return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · SEMESTER ONE</div><h1>Final Exam <span class="ar">الامتحان النهائي</span></h1>
+    <p>The compiled final revision paper — Ministry past papers 2023–2025. <span class="ar">الورقة النهائية المجمّعة من أوراق الوزارة السابقة 2023–2025.</span></p></div></div>`;
   return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · SEMESTER ONE</div><h1>Trial Exam <span class="ar">الامتحان التجريبي</span></h1>
     <p>A full paper written to the 2026/2027 specifications — open for every Grade 10 student. <span class="ar">امتحان كامل مطابق لمواصفات 2026/2027، متاح لجميع طلبة الصف العاشر.</span></p></div></div>`;
 }
@@ -3261,7 +3277,7 @@ function txStart() {
         TXME = { name, school }; txMeSave(); txRoute('');
       };
     });
-    return txHero() + `<div class="txgrid"><div class="panel"><h2 class="h2s">Register to start <span class="ar">سجّل لتبدأ</span></h2>
+    return (TXFIN ? '' : txChooser()) + txHero() + `<div class="txgrid"><div class="panel"><h2 class="h2s">Register to start <span class="ar">سجّل لتبدأ</span></h2>
       <p class="small muted">Only your name and school — no password. <span class="ar">اسمك ومدرستك فقط، بدون كلمة مرور.</span></p>
       <div class="form txform"><label>Full name · الاسم الكامل<input id="txn" autocomplete="name" maxlength="80" placeholder="e.g. Ahmed Salim Al Harthy"></label>
       <label>School · المدرسة<input id="txsc" maxlength="120" placeholder="e.g. Khalid bin Al-Walid School"></label></div>
@@ -3284,8 +3300,8 @@ function txStart() {
     document.querySelectorAll('[data-txold]').forEach(b => b.onclick = () => { const h = TXH.find(z => z.at === +b.dataset.txold); if (h) { TXS = h; txSave(); location.hash = '#RESULT'; } });
   });
   const card = x => { const n = +x.id.slice(3), d = TXH.filter(h => h.res && h.id === x.id && h.name === TXME.name).reduce((m, h) => Math.max(m, h.res.total), -1);
-    return `<button type="button" class="txex" data-tx="${x.id}"><span class="txno">${n}</span><span><b>${esc(x.label)}</b><small>${esc((x.l1.intro || '').replace(/^You are going to hear /, '').replace(/\.$/, ''))}</small></span>${d >= 0 ? `<span class="pill ${d >= TXPASS ? 'ok' : ''}">${d}/60</span>` : ''}</button>`; };
-  return txHero() + `<div class="txhi"><span>👋 Welcome, <b>${esc(TXME.name.split(' ')[0])}</b> <span class="ar">أهلًا ${esc(TXME.name.split(' ')[0])}</span> · <small>${esc(TXME.school)}</small></span><button class="btn g sm" id="txedit">✎ Change · تعديل</button></div>
+    return `<button type="button" class="txex" data-tx="${x.id}"><span class="txno">${TXFIN ? '★' : n}</span><span><b>${esc(x.label)}</b><small>${esc((x.l1.intro || '').replace(/^You are going to hear /, '').replace(/\.$/, ''))}</small></span>${d >= 0 ? `<span class="pill ${d >= TXPASS ? 'ok' : ''}">${d}/60</span>` : ''}</button>`; };
+  return (TXFIN ? '' : txChooser()) + txHero() + `<div class="txhi"><span>👋 Welcome, <b>${esc(TXME.name.split(' ')[0])}</b> <span class="ar">أهلًا ${esc(TXME.name.split(' ')[0])}</span> · <small>${esc(TXME.school)}</small></span><button class="btn g sm" id="txedit">✎ Change · تعديل</button></div>
     ${cur ? `<div class="panel txcur"><b>You have a paper in progress · لديك امتحان لم يكتمل</b><p class="small">${esc((XM[cur.id] || {}).label || '')} · time left <b>${txClock(cur.start + TXDUR - Date.now())}</b></p><button class="btn" id="txcont" style="--c:var(--orange)">Continue the exam ▶ · أكمل الامتحان</button></div>` : ''}
     <div class="txgrid"><div class="panel">
       <h2 class="h2s">Choose a paper <span class="ar">اختر الامتحان</span></h2><div class="txexs">${xs.map(card).join('')}</div>
@@ -3411,7 +3427,7 @@ function txResult() {
   const weak = TXSEC.map(([k, n, ar]) => ({ k, n, ar, p: Math.round(100 * R.sec[k][0] / R.sec[k][1]) })).filter(o => o.p < 80).sort((a, b) => a.p - b.p);
   let tips = '';
   weak.forEach(o => { const t = TXTIP[o.k === 'G' ? 'V' : o.k] || []; if (!t.length) return; tips += `<div class="txfb2"><h3>${o.p < 50 ? '🔴' : '🟠'} ${esc(o.n)} — ${R.sec[o.k][0]}/${R.sec[o.k][1]} <span class="ar">${esc(o.ar)}</span></h3><ul>${t.filter((_, i) => i % 2 === 0).map((en, i) => `<li>${esc(en)} <span class="ar">${esc(t[i * 2 + 1] || '')}</span></li>`).join('')}</ul></div>`; });
-  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · TRIAL EXAM</div><h1>${esc(x.label || 'Trial Exam')} — ${shown}/${showMax}</h1>
+  return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · ${TXFIN ? 'FINAL EXAM' : 'TRIAL EXAM'}</div><h1>${esc(x.label || 'Trial Exam')} — ${shown}/${showMax}</h1>
     <p>${esc(TXS.name)} · ${esc(TXS.school)} · ${R.timeUp ? 'Time ended · انتهى الوقت' : 'Handed in · تم التسليم'} · ${txClock(R.el)}</p></div></div>
     <div class="panel txres"><div class="txbigscore" style="--c:${L[2]}"><b>${shown}</b><span>/${showMax}</span><small>${pct}% · ${L[0]} · ${L[1]}</small></div>
       <table class="txtab"><tr><th>Section · القسم</th><th>Mark</th><th>%</th></tr>${rows}
@@ -3420,7 +3436,7 @@ function txResult() {
       <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="txpdf" style="--c:var(--navy)">⬇ PDF report · تقرير PDF</button>
       <a class="btn g" href="#EXAM">👀 See my marked paper <span class="ar">مراجعة ورقتي</span></a>
       ${R.wfail ? '<button class="btn g" id="txagain">✍️ Mark my writing again · صحّح كتابتي مرة أخرى</button>' : ''}
-      <button class="btn g" id="txnew">🔁 Another trial exam · امتحان آخر</button></div></div>
+      <button class="btn g" id="txnew">${TXFIN ? '↩ Back to the exam page · رجوع' : '🔁 Another trial exam · امتحان آخر'}</button></div></div>
     <div id="txfb2">${txWCard('Writing 1 · Chart description', 'الكتابة 1 · وصف الشارت', R.wr && R.wr.w1, 5, 100)}${txWCard('Writing 2 · E-mail', 'الكتابة 2 · رسالة', R.wr && R.wr.w2, 10, 100)}</div>
     ${tips}<div class="panel"><p class="small muted">English Summit 10 · الأستاذ محمد إمام · 93270518 · english-summit-10.a-noweira.workers.dev/trial</p></div>`;
 }
