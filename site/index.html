@@ -1609,18 +1609,43 @@ function teacherView(){
     if (!TKEY) { box.innerHTML = `<div class="panel" style="max-width:460px"><h2 style="font-size:20px">Teacher login</h2><input class="tx" id="tpw" type="password" placeholder="Teacher password" autocomplete="current-password"><div class="row" style="justify-content:flex-start"><button class="btn" id="tgo">Log in</button></div><div class="fb no" id="tfb"></div></div>`;
       const go = async () => { TKEY = $('#tpw').value.trim(); const j = await tapi('/api/t/login'); if (j && j.ok) { try { sessionStorage.setItem('es11-tkey', TKEY); } catch (e) {} route(); } else { TKEY = ''; $('#tfb').textContent = 'Wrong password.'; } };
       $('#tgo').onclick = go; $('#tpw').onkeydown = e => { if (e.key === 'Enter') go(); }; return; }
-    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة'],['review','🎯 Review · المراجعة'],['visits','👥 Visitors · الزوار']];
+    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة'],['review','🎯 Review · المراجعة'],['trial','🧪 Trial exam · التجريبي'],['visits','👥 Visitors · الزوار']];
     $('#ttabs').innerHTML = tabs.map(([k, t]) => `<button class="${TTAB === k ? 'on' : ''}" data-tt="${k}">${t}${k === 'accounts' ? ' <i id="tdevn" class="pill new" hidden></i>' : ''}</button>`).join('') + '<button data-tt="out">Log out</button>';
     tapi('/api/t/accounts').then(j => { const n = j && j.requests ? j.requests.length : 0, b = $('#tdevn'); if (b) { b.hidden = !n; b.textContent = n; } });
     document.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { if (b.dataset.tt === 'out') { TKEY = ''; try { sessionStorage.removeItem('es11-tkey'); } catch (e) {} } else { TTAB = b.dataset.tt; TSTU = null; } route(); });
     box.innerHTML = '<p class="muted">Loading…</p>';
     if (TTAB === 'accounts') teacherAccounts(box);
     else if (TTAB === 'students') TSTU ? teacherProfile(box, TSTU) : teacherStudents(box);
-    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else if (TTAB === 'review') teacherReview(box); else if (TTAB === 'visits') teacherVisits(box); else teacherWriting(box);
+    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else if (TTAB === 'trial') teacherTrial(box); else if (TTAB === 'review') teacherReview(box); else if (TTAB === 'visits') teacherVisits(box); else teacherWriting(box);
   });
   return `<div class="ph"><h1>Teacher page</h1><span class="ar">صفحة المعلم</span></div><div class="modes" id="ttabs"></div><div id="tbox"><p class="muted">Loading…</p></div>`;
 }
 
+
+/* teacher page: papers submitted on the public trial exam (/trial) */
+async function teacherTrial(box){
+  box.innerHTML = '<p class="muted">Loading…</p>';
+  const j = await tapi('/api/t/trials');
+  if (!j || !j.rows) { box.innerHTML = '<p class="fb no">Could not load the trial exams.</p>'; return; }
+  const P = s => { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } };
+  const cols = ['L','G','V','R1','R2'];
+  const R = j.rows.map(r => { const sec = P(r.sec), wr = P(r.wres), m = k => (wr[k] && !wr[k].error && typeof wr[k].mark === 'number') ? wr[k].mark : null;
+    return Object.assign(r, { secO: sec, wr, w1s: m('w1'), w2s: m('w2'), tot: (typeof r.total === 'number' ? r.total : null) }); });
+  const names = [...new Set(R.map(r => String(r.name || '').trim()).filter(Boolean))];
+  const wline = (k, r) => { const w = r.wr[k]; if (!w) return '–'; if (w.error) return 'not marked'; const bits = [];
+    if (typeof w.mark === 'number') bits.push(`${w.mark}/${w.max || (k === 'w1' ? 5 : 10)}`);
+    if (w.level) bits.push(esc(String(w.level))); if (w.words) bits.push(`${w.words} words`); return bits.join(' · ') || '–'; };
+  const wdet = (k, r) => { const w = r.wr[k]; if (!w || w.error) return ''; const out = [];
+    if (w.summary) out.push(`<div style="margin:6px 0 2px">${esc(w.summary)}</div>`);
+    if (w.next_steps) out.push(`<div class="small muted">Next: ${esc(Array.isArray(w.next_steps) ? w.next_steps.join(' · ') : w.next_steps)}</div>`);
+    return out.join(''); };
+  box.innerHTML = `<h3 class="h2s">🧪 Trial exam results <span class="ar">نتائج الامتحان التجريبي</span></h3>
+    <p class="small muted">Papers: <b>${R.length}</b> · different names: <b>${names.length}</b>. Public page: <a href="/trial" target="_blank">${location.origin}/trial</a> — students write only their name and school. Tap a row for the writing feedback. <span class="ar">الطالب يكتب اسمه ومدرسته فقط. اضغط على الصف لعرض ملاحظات الكتابة.</span></p>
+    <div style="overflow-x:auto"><table class="k"><tr><th>Date</th><th>Name</th><th>School</th><th>Paper</th>${cols.map(c => `<th>${c}</th>`).join('')}<th>W1</th><th>W2</th><th>Total /60</th><th></th></tr>
+    ${R.map((r, i) => `<tr data-txr="${i}" style="cursor:pointer"><td class="small">${new Date(r.t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.school)}</td><td>${esc(r.exam)}</td>${cols.map(c => `<td>${r.secO[c] ? r.secO[c].join('/') : '–'}</td>`).join('')}<td>${r.w1s ?? '–'}</td><td>${r.w2s ?? '–'}</td><td><b>${r.tot ?? '–'}</b></td><td><button class="btn g sm" data-txdel="${esc(r.id)}">✕</button></td></tr><tr id="txd${i}" hidden><td colspan="${6 + cols.length}"><div style="background:#F7F8FB;border:1px solid #E3E7F0;border-radius:8px;padding:8px 10px"><b>Writing 1</b> (${wline('w1', r)})${wdet('w1', r)}<b style="display:block;margin-top:8px">Writing 2</b> (${wline('w2', r)})${wdet('w2', r)}</div></td></tr>`).join('')}</table></div>`;
+  box.querySelectorAll('[data-txr]').forEach(tr => tr.onclick = e => { if (e.target.dataset.txdel) return; const d = $('#txd' + tr.dataset.txr); d.hidden = !d.hidden; });
+  box.querySelectorAll('[data-txdel]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete?'; return; } await tapi('/api/t/trials/delete', {id: b.dataset.txdel}); teacherTrial(box); });
+}
 
 async function teacherVisits(box){
   box.innerHTML = '<p class="muted">Loading…</p>';

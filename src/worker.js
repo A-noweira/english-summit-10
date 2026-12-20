@@ -172,7 +172,8 @@ export class Board extends DurableObject {
   visit(day, page) { this.sql.exec("INSERT INTO visits(day, page, n) VALUES(?, ?, 1) ON CONFLICT(day, page) DO UPDATE SET n = n + 1", day, page); return { ok: true }; }
   visits(fromDay) { const out = {}; for (const r of this.rows("SELECT day, page, n FROM visits WHERE day >= ? ORDER BY day", fromDay)) (out[r.day] = out[r.day] || {})[r.page] = r.n; return out; }
 
-  async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total FROM trials ORDER BY t DESC LIMIT 1000"); }
+  async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total,sec,wres FROM trials ORDER BY t DESC LIMIT 1000"); }
+  async trialDel(id) { this.sql.exec("DELETE FROM trials WHERE id=?", id); return { ok: true }; }
 
   /* ---- accounts ---- */
   async setPassword(user, pw, temp) {
@@ -448,7 +449,9 @@ export default {
         TFAIL = { n: 0, t: 0 };
         const user = cleanUser(body.user);
         if (p === "/api/t/login") return json({ ok: true });
-        if (p === "/api/t/visits") return json(await board.visits(oday(-7)));   // last 8 days, aggregated
+        if (p === "/api/t/visits") return json(await board.visits(oday(-7)));
+        if (p === "/api/t/trials") return json({ rows: await board.trialList() });
+        if (p === "/api/t/trials/delete") { await board.trialDel(clip(body.id, 20)); return json({ ok: true }); }   // last 8 days, aggregated
         if (p === "/api/t/accounts") return json(await board.accounts());
         if (p === "/api/t/accounts/add") return json(await board.addAccounts(Array.isArray(body.students) ? body.students : []));
         if (p === "/api/t/accounts/reset") return json(await board.resetPw(user));
