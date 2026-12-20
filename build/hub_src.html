@@ -3252,12 +3252,14 @@ function txRoute(h) {
   app.innerHTML = txStart(); txStartWire();
 }
 function txChooser(){
-  const G = [['Grade 10', 'الصف العاشر', 'https://english-summit-10.a-noweira.workers.dev/final'],
-             ['Grade 11', 'الصف الحادي عشر', 'https://english-summit-11.a-noweira.workers.dev/final'],
-             ['Grade 12', 'الصف الثاني عشر', 'https://english-summit.a-noweira.workers.dev/final']];
+  const G = [['Grade 10', 'الصف العاشر', 'https://english-summit-10.a-noweira.workers.dev/trial'],
+             ['Grade 11', 'الصف الحادي عشر', 'https://english-summit-11.a-noweira.workers.dev/trial'],
+             ['Grade 12', 'الصف الثاني عشر', 'https://english-summit.a-noweira.workers.dev/trial']];
+  const F = [['10', 'https://english-summit-10.a-noweira.workers.dev/final'], ['11', 'https://english-summit-11.a-noweira.workers.dev/final'], ['12', 'https://english-summit.a-noweira.workers.dev/final']];
   return `<div class="panel" id="txgrade"><h2 class="h2s">Choose your grade <span class="ar">اختر صفك</span></h2>
-    <p class="small muted">Your final exam opens on your grade's platform. <span class="ar">امتحانك النهائي يفتح على منصّة صفك.</span></p>
-    <div class="row" style="justify-content:flex-start">${G.map(([en, ar, url]) => `<a class="btn" style="text-decoration:none" href="${url}">${en} · ${ar}</a>`).join('')}</div></div>`;
+    <p class="small muted">Five full trial exams for your grade — no account, no password. <span class="ar">خمسة امتحانات تجريبية كاملة لصفك، بدون حساب وبدون كلمة مرور.</span></p>
+    <div class="row" style="justify-content:flex-start">${G.map(([en, ar, url]) => `<a class="btn" style="text-decoration:none" href="${url}">${en} · ${ar}</a>`).join('')}</div>
+    <p class="small" style="margin:12px 0 0;line-height:1.7">📄 Compiled final paper · الورقة النهائية المجمّعة: ${F.map(([n, url]) => `<a href="${url}" style="font-weight:700">Grade ${n}</a>`).join(' · ')}</p></div>`;
 }
 function txHero() {
   if (TXFIN) return `<div class="txhero"><svg viewBox="0 -4 200 186" class="txlogo">${LOGO}</svg><div><div class="txk">ENGLISH SUMMIT 10 · SEMESTER ONE</div><h1>Final Exam <span class="ar">الامتحان النهائي</span></h1>
