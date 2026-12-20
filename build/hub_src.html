@@ -1608,16 +1608,34 @@ function teacherView(){
     if (!TKEY) { box.innerHTML = `<div class="panel" style="max-width:460px"><h2 style="font-size:20px">Teacher login</h2><input class="tx" id="tpw" type="password" placeholder="Teacher password" autocomplete="current-password"><div class="row" style="justify-content:flex-start"><button class="btn" id="tgo">Log in</button></div><div class="fb no" id="tfb"></div></div>`;
       const go = async () => { TKEY = $('#tpw').value.trim(); const j = await tapi('/api/t/login'); if (j && j.ok) { try { sessionStorage.setItem('es11-tkey', TKEY); } catch (e) {} route(); } else { TKEY = ''; $('#tfb').textContent = 'Wrong password.'; } };
       $('#tgo').onclick = go; $('#tpw').onkeydown = e => { if (e.key === 'Enter') go(); }; return; }
-    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة'],['review','🎯 Review · المراجعة']];
+    const tabs = [['accounts','Accounts · الحسابات'],['students','Students · الطلاب'],['class','Class · الصف'],['homework','Homework · الواجبات'],['live','Live · الحصص'],['writing','Writing · الكتابة'],['review','🎯 Review · المراجعة'],['visits','👥 Visitors · الزوار']];
     $('#ttabs').innerHTML = tabs.map(([k, t]) => `<button class="${TTAB === k ? 'on' : ''}" data-tt="${k}">${t}${k === 'accounts' ? ' <i id="tdevn" class="pill new" hidden></i>' : ''}</button>`).join('') + '<button data-tt="out">Log out</button>';
     tapi('/api/t/accounts').then(j => { const n = j && j.requests ? j.requests.length : 0, b = $('#tdevn'); if (b) { b.hidden = !n; b.textContent = n; } });
     document.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { if (b.dataset.tt === 'out') { TKEY = ''; try { sessionStorage.removeItem('es11-tkey'); } catch (e) {} } else { TTAB = b.dataset.tt; TSTU = null; } route(); });
     box.innerHTML = '<p class="muted">Loading…</p>';
     if (TTAB === 'accounts') teacherAccounts(box);
     else if (TTAB === 'students') TSTU ? teacherProfile(box, TSTU) : teacherStudents(box);
-    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else if (TTAB === 'review') teacherReview(box); else teacherWriting(box);
+    else if (TTAB === 'class') teacherClass(box); else if (TTAB === 'homework') teacherHomework(box); else if (TTAB === 'live') teacherLive(box); else if (TTAB === 'review') teacherReview(box); else if (TTAB === 'visits') teacherVisits(box); else teacherWriting(box);
   });
   return `<div class="ph"><h1>Teacher page</h1><span class="ar">صفحة المعلم</span></div><div class="modes" id="ttabs"></div><div id="tbox"><p class="muted">Loading…</p></div>`;
+}
+
+
+async function teacherVisits(box){
+  box.innerHTML = '<p class="muted">Loading…</p>';
+  const V = (await tapi('/api/t/visits')) || {};
+  const od = off => new Date(Date.now() + 4 * 3600e3 + off * 86400e3).toISOString().slice(0, 10);
+  const today = od(0), yest = od(-1);
+  const PAGES = [['home', 'Home · الرئيسية'], ['trial', 'Trial exam · /trial'], ['final', 'Final exam · /final'], ['result', 'Result page · صفحة النتيجة'], ['other', 'Other · أخرى']];
+  const g = (d, p) => (V[d] && V[d][p]) || 0;
+  const tot = d => PAGES.reduce((n, p) => n + g(d, p[0]), 0);
+  box.innerHTML = `<h3 class="h2s">👥 Visitors <span class="ar">الزوار</span></h3>
+    <p class="small muted">Each page is counted once per browser session. No names, no IP addresses, no tracking cookies. <span class="ar">كل صفحة تُحسب مرة واحدة في الجلسة، بدون أسماء أو عناوين IP أو كوكيز تتبع.</span></p>
+    <table class="k" style="width:100%;max-width:620px">
+      <tr><th>Page</th><th>Today · اليوم<br><small>${today}</small></th><th>Yesterday · أمس<br><small>${yest}</small></th></tr>
+      ${PAGES.map(([p, label]) => `<tr><td>${label}</td><td><b>${g(today, p)}</b></td><td>${g(yest, p)}</td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td><b>${tot(today)}</b></td><td><b>${tot(yest)}</b></td></tr>
+    </table>`;
 }
 
 /* ---------- Writing Lab ---------- */
@@ -3474,4 +3492,27 @@ async function txPdf() {
   if (b) { b.disabled = false; b.innerHTML = '⬇ PDF report · تقرير PDF'; }
 }
 txSetup(); route(); gate();
+</script>
+
+<script>
+/* visitor counter: one hit per page per browser session — no cookies, no personal data */
+(function () {
+  function pg() {
+    var p = location.pathname.replace(/\/+$/, '') || '/';
+    if (p === '/trial') return location.hash.indexOf('#RESULT') === 0 ? 'result' : 'trial';
+    if (p === '/final') return 'final';
+    if (p === '/') return 'home';
+    return 'other';
+  }
+  function hit() {
+    try {
+      var k = 'vhit:' + pg();
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+      fetch('/api/visit?p=' + encodeURIComponent(pg()), { method: 'POST', keepalive: true });
+    } catch (e) {}
+  }
+  window.addEventListener('load', hit);
+  window.addEventListener('hashchange', hit);
+})();
 </script>

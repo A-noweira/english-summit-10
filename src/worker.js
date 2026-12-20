@@ -155,6 +155,7 @@ export class Board extends DurableObject {
       CREATE INDEX IF NOT EXISTS acc_token ON accounts(token);
       CREATE TABLE IF NOT EXISTS devreq(id TEXT PRIMARY KEY, user TEXT, device TEXT, ua TEXT, created INTEGER, status TEXT);
       CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, t INTEGER, ip TEXT, exam TEXT, name TEXT, school TEXT, score REAL, total REAL, sec TEXT, wres TEXT);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS visits(day TEXT, page TEXT, n INTEGER, PRIMARY KEY(day, page))");   // visitor counter: one aggregated row per page per day (no IP, no cookies)
       CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);`);   // settings = exam dates for the revision page
     for (const q of ["ALTER TABLE subs ADD COLUMN chart TEXT", "ALTER TABLE accounts ADD COLUMN plan TEXT DEFAULT 'full'"])
       try { this.sql.exec(q); } catch (e) { /* column already there */ }
@@ -167,6 +168,10 @@ export class Board extends DurableObject {
     this.sql.exec("INSERT INTO trials(id,t,ip,exam,name,school,score,total,sec,wres) VALUES(?,?,?,?,?,?,?,?,?,?)", b.id, Date.now(), ip, b.exam, b.name, b.school, b.score, b.total, b.sec, b.wres);
     return { ok: true };
   }
+  /* ---- visitor counter: aggregated per page per day, no personal data ---- */
+  visit(day, page) { this.sql.exec("INSERT INTO visits(day, page, n) VALUES(?, ?, 1) ON CONFLICT(day, page) DO UPDATE SET n = n + 1", day, page); return { ok: true }; }
+  visits(fromDay) { const out = {}; for (const r of this.rows("SELECT day, page, n FROM visits WHERE day >= ? ORDER BY day", fromDay)) (out[r.day] = out[r.day] || {})[r.page] = r.n; return out; }
+
   async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total FROM trials ORDER BY t DESC LIMIT 1000"); }
 
   /* ---- accounts ---- */
@@ -427,6 +432,13 @@ export default {
     const board = env.BOARD.get(env.BOARD.idFromName("main"));
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     const p = url.pathname;
+    const oday = off => new Date(Date.now() + 4 * 3600e3 + (off || 0) * 86400e3).toISOString().slice(0, 10);   // the teacher's day (Oman, UTC+4)
+    if (p === "/api/visit") {   // one hit per page per browser session, counted by the page itself
+      const q = url.searchParams.get("q") || url.searchParams.get("p") || "";
+      const pg = ["home", "trial", "final", "result"].includes(q) ? q : "other";
+      try { await board.visit(oday(0), pg); } catch (e) {}
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
     try {
       /* ---- teacher ---- */
       if (p.startsWith("/api/t/")) {
@@ -436,6 +448,7 @@ export default {
         TFAIL = { n: 0, t: 0 };
         const user = cleanUser(body.user);
         if (p === "/api/t/login") return json({ ok: true });
+        if (p === "/api/t/visits") return json(await board.visits(oday(-7)));   // last 8 days, aggregated
         if (p === "/api/t/accounts") return json(await board.accounts());
         if (p === "/api/t/accounts/add") return json(await board.addAccounts(Array.isArray(body.students) ? body.students : []));
         if (p === "/api/t/accounts/reset") return json(await board.resetPw(user));
