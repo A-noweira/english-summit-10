@@ -1195,13 +1195,14 @@ function examView(x, parts){
       TTS.stop(); root.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
       const res = {}; let tot = 0, max = 0;
       KEY.forEach(k => { const box = $('#q'+k.n), ck = box && box.querySelector('.ck'); let ok, given = '';
+        const hideMC = winOpen() && k.t === 'mc';   // nothing on the multiple-choice items while the answers can still be fixed
         if (k.t === 'mc') { const s = root.querySelector(`input[name=i${k.n}]:checked`); ok = !!s && +s.value === k.ans; given = s ? k.opts[+s.value] : '';
-          root.querySelectorAll(`input[name=i${k.n}]`).forEach(r => { r.parentElement.classList.toggle('right', +r.value === k.ans); r.parentElement.classList.toggle('wrong', r.checked && +r.value !== k.ans); }); }
+          if (!hideMC) root.querySelectorAll(`input[name=i${k.n}]`).forEach(r => { r.parentElement.classList.toggle('right', +r.value === k.ans); r.parentElement.classList.toggle('wrong', r.checked && +r.value !== k.ans); }); }
         else { const i = root.querySelector(`input[name=i${k.n}]`); given = i.value; ok = k.over != null ? k.over : shortOk(i.value, k.ans); }
         k.ok = ok; k.given = given;
-        if (box) box.classList.toggle('ok', ok), box.classList.toggle('no', !ok);
-        if (ck) ck.innerHTML = ok ? '✔' : editable(k) ? '<span class="edh">✘ — you can still edit this answer</span>'
-          : (k.t === 'sa' ? `✘ Key: <b>${esc(k.ans)}</b> <button class="btn g sm" data-ov="${k.n}">My answer is correct</button>` : `✘ Answer: <b>${esc(k.txt)}</b>`);
+        if (box && !hideMC) box.classList.toggle('ok', ok), box.classList.toggle('no', !ok);
+        if (ck) ck.innerHTML = hideMC ? '' : ok ? '✔' : editable(k) ? '<span class="edh">✘ — you can still edit this answer</span>'
+          : (k.t === 'sa' ? (winOpen() ? '' : `✘ Key: <b>${esc(k.ans)}</b> <button class="btn g sm" data-ov="${k.n}">My answer is correct</button>`) : `✘ Answer: <b>${esc(k.txt)}</b>`);
         res[k.sec] = res[k.sec] || [0,0]; res[k.sec][1]++; if (ok) { res[k.sec][0]++; tot++; } max++; });
       root.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { const k = KEY.find(z => z.n === +b.dataset.ov); k.over = true; logged = false; mark(); });
       const pct = max ? Math.round(100*tot/max) : 0; if (max) setBest(ref, pct);
@@ -1210,7 +1211,7 @@ function examView(x, parts){
         Object.entries(res).forEach(([s,[a,b]]) => tScore(act, ref, a, b, s, {paper: x.id, label: x.label, wrong: KEY.filter(k => k.sec === s && !k.ok).map(k => k.n)}));
         ['w1','w2'].forEach(w => { const t = $('#'+w); if (t && t.value.trim()) tEvent('exam_writing', ref, {task: w, text: t.value.slice(0, 3000)}); }); }
       const SN = {listening:'Listening', grammar:'Grammar', vocab:'Vocabulary', reading:'Reading'};
-      const tr = Object.values(SCR).some(Boolean) ? `<details style="margin-top:10px;text-align:left"><summary>Show the transcripts · النص المسموع</summary><div class="kb tr">${Object.entries(SCR).filter(([k, sc]) => sc).map(([k, sc]) => `<h3 style="margin:10px 0 4px">${k === 'l1' ? 'Listening 1' : 'Listening 2'}</h3>${scriptLines(sc).map(([sp, t]) => `<p>${sp ? `<span class="sp">${esc(sp)}:</span> ` : ''}${esc(t)}</p>`).join('')}`).join('')}</div></details>` : '';
+      const tr = !winOpen() && Object.values(SCR).some(Boolean) ? `<details style="margin-top:10px;text-align:left"><summary>Show the transcripts · النص المسموع</summary><div class="kb tr">${Object.entries(SCR).filter(([k, sc]) => sc).map(([k, sc]) => `<h3 style="margin:10px 0 4px">${k === 'l1' ? 'Listening 1' : 'Listening 2'}</h3>${scriptLines(sc).map(([sp, t]) => `<p>${sp ? `<span class="sp">${esc(sp)}:</span> ` : ''}${esc(t)}</p>`).join('')}`).join('')}</div></details>` : '';
       const TY = w => w === 'w1' ? (x.w1type || 'CH') : (x.w2type || 'IE');
       const canAI = w => typeof WTYPE !== 'undefined' && WTYPE[TY(w)];
       const wbtn = P.W ? ['w1','w2'].filter(w => x[w]).map(w => canAI(w) ? `<button class="btn g" data-ai="${w}">Send Writing ${w.slice(1)} for AI marking</button>` : `<a class="btn g" style="text-decoration:none" href="#WRITE">Writing ${w.slice(1)} · open the Writing Lab</a>`).join('') : '';
