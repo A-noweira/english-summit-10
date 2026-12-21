@@ -3220,7 +3220,7 @@ let TXME = (() => { try { return JSON.parse(localStorage.getItem('es10-trialme')
 const txSave = () => { try { localStorage.setItem('es10-trial', JSON.stringify(TXS)); localStorage.setItem('es10-trialh', JSON.stringify(TXH.slice(-20))); } catch (e) {} };
 const txMeSave = () => { try { localStorage.setItem('es10-trialme', JSON.stringify(TXME)); } catch (e) {} };
 let TXT = null;
-const txExams = () => (D.exams || []).filter(x => x.kind === (TXFIN ? 'final' : 'trial'));
+const txExams = () => (D.exams || []).filter(x => x.kind === (TXFIN ? 'final' : 'trial')).slice(0, 3);   // the trial page shows three model papers only
 const txClock = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const txWords = s => (String(s || '').match(/[A-Za-z0-9’']+/g) || []).length;
 const txAnswered = (root, n) => { const r = root.querySelector(`input[name=i${n}]:checked`); if (r) return true; const t = root.querySelector(`input[name=i${n}]`); return !!(t && t.value.trim()); };
