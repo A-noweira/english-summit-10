@@ -3558,7 +3558,7 @@ txSetup(); route(); gate();
      Change price / number / grade in the SUB object only. -->
 <script>
 const SUB = {
-  on: false,                     // true = the block appears under a finished exam result
+  on: true,                     // true = the block appears under a finished exam result
   price: "10",                   // OMR, whole second semester
   cur: "ر.ع",
   wa: "96893270518",             // international format, no +
@@ -3577,7 +3577,7 @@ const SUB = {
         <li>امتحانات كاملة بتصحيح فوري وتقرير PDF</li>
         <li>Writing Lab بتصحيح كتابتك وملاحظات عليها</li>
       </ul>
-      <a class="btn" style="text-decoration:none;display:inline-block" href="/subscribe">اشترك في الفصل الثاني · ${SUB.price} ${SUB.cur}</a>
+      <a class="btn" style="text-decoration:none;display:inline-block" href="https://summit-hub.a-noweira.workers.dev/subscribe?g=10" target="_blank" rel="noopener">اشترك في الفصل الثاني · ${SUB.price} ${SUB.cur}</a>
     </div>`;
   const tick = () => {
     const box = document.getElementById('score');
