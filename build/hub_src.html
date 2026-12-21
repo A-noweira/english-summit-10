@@ -1079,6 +1079,8 @@ function ttView(x){
 
 /* ---------- exam mode: papers in the real booklet layout ---------- */
 const XM = D.exams ? Object.fromEntries(D.exams.map(x => [x.id, x])) : {};
+const MODEL_CAP = 3;
+const MODELS3 = () => (D.exams || []).filter(x => x.kind === 'model').slice(0, MODEL_CAP);
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const bub = (name, k, txt) => `<label class="bo"><input type="radio" name="${name}" value="${k}"><span class="bb"></span><span>${rich(txt)}</span></label>`;
 const altsOf = a => { const out = new Set(); String(a).replace(/\([^)]*\/[^)]*\)/g,' ').split('/').forEach(x => { x = x.trim(); if (!x) return; out.add(norm(x.replace(/\(.*?\)/g,''))); out.add(norm(x.replace(/[()]/g,''))); }); return [...out].filter(Boolean); };
@@ -1410,7 +1412,7 @@ function contentOptions(){
   o.push(['#F-03', 'Irregular verbs (table + games)']); o.push(['#F-04', 'Phrasal verbs (table + games)']);
   ['L','G','R','W'].forEach(k => practicePapers(k).forEach(x => o.push([`#PR-${k}-${x.id}`, `Exam practice · ${PRS[k][0]} · ${x.label}`])));
   o.push(['#PR-W', 'Exam practice · Writing (free task + AI marking)']);
-  (D.exams || []).filter(x => x.kind === 'model').forEach(x => o.push(['#' + x.id, `Exam · ${x.label}`]));
+  MODELS3().forEach(x => o.push(['#' + x.id, `Exam · ${x.label}`]));
   WL_STAGES().forEach(([h, t]) => o.push([h, t]));
   return o;
 }
@@ -2361,7 +2363,7 @@ function examList(){
   const it = x => `<a href="#${x.id}"><span>${esc(x.label)}</span><span class="pill">${(ST.best || {})[x.id] != null ? ST.best[x.id] + '%' : '2½ hours · 60 marks'}</span></a>`;
   return `<div class="ph"><h1>Exams</h1><span class="ar">الاختبارات الكاملة</span></div>
    <div class="note small">Twenty-five full model exams written for English Summit 10 (Model Exams 11–25 are new), in the real exam form: Listening 15 · Grammar 5 · Vocabulary 5 · Reading 20 · Writing 15 = 60 marks. Do each one in 2½ hours. Items 1–45 are marked at once; the chart and e-mail get a model answer and can be sent for AI marking. The listening is played inside the page (two speakers, natural medium speed, each part twice). <span class="ar">25 نموذجًا كاملًا بمواصفات الامتحان (60 درجة، ساعتان ونصف): التصحيح فوري، والكتابة بالتصحيح، والاستماع مدمج داخل الصفحة.</span></div>
-   <div class="panel list" style="padding:0">${(D.exams || []).filter(x => x.kind === 'model').map(it).join('')}</div>`;
+   <div class="panel list" style="padding:0">${MODELS3().map(it).join('')}</div>`;
 }
 
 /* ----- My Skills ----- */
@@ -2918,7 +2920,7 @@ function rvHome(){
     ${sec(st[1], [1, 2, 3, 4].map(n => rvTile('#RV-G' + n, 'Unit ' + n, RVGL(n).map(c => esc(G[c].title)).join(' · '), 'القواعد + تمارين + حوارات الامتحان', rvGramPct(n), TC[n])).join(''), 'The rules in short, exercises and exam dialogues.')}
     ${sec(st[2], RVSK.map(([k, t, ar]) => rvTile('#GT-' + k, 'Guided training', t, ar, rvGtPct(k), GCOL[k])).join(''), 'Learn the way to answer each question type, step by step. Writing: build your chart description and e-mails in the Writing Lab.')}
     ${sec(st[3], RVSK.map(([k, t, ar]) => rvTile('#EQ-' + k, 'Exam questions', t, ar, rvPracPct(k), GCOL[k], k === 'W' ? `${rvPapers(k)} sent` : `${rvPapers(k)} papers done`)).join(''), '2026/2027 mock tasks and past papers by skill, marked at once. Aim for 3 papers in each skill.')}
-    ${sec(st[4], rvTile('#RV-EX', 'Full exams', `${(D.exams || []).filter(x => x.kind === 'model').length} model exams`, 'نماذج كاملة بوقت حقيقي', null, 'var(--ex)', `${rvModels()} done · ${rvUnitTests()} of ${Object.keys(D.tt || {}).length} unit practices`), 'A full exam in 2½ hours, with the timer. Aim for 3 before the exam.')}
+    ${sec(st[4], rvTile('#RV-EX', 'Full exams', `${MODELS3().length} model exams`, 'نماذج كاملة بوقت حقيقي', null, 'var(--ex)', `${rvModels()} done · ${rvUnitTests()} of ${Object.keys(D.tt || {}).length} unit practices`), 'A full exam in 2½ hours, with the timer. Aim for 3 before the exam.')}
     ${ST.plan !== 'review' ? '<p class="small" style="margin-top:16px"><a href="/#HUB">◀ Back to the full platform · رجوع إلى المنصة</a></p>' : ''}`;
 }
 
@@ -3054,7 +3056,7 @@ function rvEX(){
   const tt = id => `<a href="#${id}"><span>${esc(D.tt[id].label)}</span><span class="pill">${rvB(id) != null ? rvB(id) + '%' : (D.tt[id].total || 28) + ' items'}</span></a>`;
   return `<div class="ph"><span class="code" style="background:var(--rv)">Station 5</span><h1>🏁 Final exams</h1><span class="ar">الاختبارات النهائية</span></div>
     <div class="note small">Sit a full exam like the real day: turn on the timer, answer everything, then check. Send the chart description and the e-mail to your teacher. <span class="ar">حلّ النموذج كأنه يوم الامتحان، وأجب عن كل الأسئلة، ثم صحّح. وأرسل وصف الرسم والرسالة إلى معلمك.</span></div>
-    <h2 class="rvh2">Model exams <span class="ar">نماذج الامتحان</span></h2><div class="panel list" style="padding:0">${(D.exams || []).filter(x => x.kind === 'model').map(it).join('')}</div>
+    <h2 class="rvh2">Model exams <span class="ar">نماذج الامتحان</span></h2><div class="panel list" style="padding:0">${MODELS3().map(it).join('')}</div>
     <h2 class="rvh2">Unit practices <span class="ar">تدريبات الوحدات</span></h2><div class="panel list" style="padding:0">${Object.keys(D.tt || {}).map(tt).join('')}</div>`;
 }
 /* the menu of the revision page */
@@ -3117,7 +3119,7 @@ async function teacherReview(box){
     const lv = Object.values(sk).filter(x => x != null);
     return {s, w, g, t, p, e, path: avg([w, g, t, p, Math.round(100 * Math.min(e, 3) / 3)]), lvl: lv.length ? avg(lv) : null}; };
   const R = j.students.map(row).sort((a, b) => a.path - b.path);
-  const NM = (D.exams || []).filter(x => x.kind === 'model').length;
+  const NM = MODELS3().length;
   const cell = v => `<td><span class="rvbar sm"><i style="width:${v}%"></i></span> ${v}%</td>`;
   box.innerHTML = `<div class="panel" style="margin-bottom:12px"><h3 class="h2s">📅 Exam dates for the countdown <span class="ar">مواعيد الامتحان للعدّ التنازلي</span></h3>
       <div class="form"><label>Exams start · بداية الامتحانات<input type="date" id="rvs1" value="${esc(s0.examStart || '')}"></label><label>English exam · امتحان الإنجليزي<input type="date" id="rvs2" value="${esc(s0.examDate || '')}"></label>
