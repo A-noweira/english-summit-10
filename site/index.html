@@ -1630,7 +1630,7 @@ async function teacherTrial(box){
   const P = s => { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } };
   const cols = ['L','G','V','R1','R2'];
   const R = j.rows.map(r => { const sec = P(r.sec), wr = P(r.wres), m = k => (wr[k] && !wr[k].error && typeof wr[k].mark === 'number') ? wr[k].mark : null;
-    return Object.assign(r, { secO: sec, wr, w1s: m('w1'), w2s: m('w2'), tot: (typeof r.total === 'number' ? r.total : null) }); });
+    return Object.assign(r, { secO: sec, wr, w1s: m('w1'), w2s: m('w2'), tot: (typeof r.total === 'number' ? r.total : null), st: r.gstate || (Object.keys(wr).length ? (((wr.w1 || {}).error || (wr.w2 || {}).error) ? 'failed' : 'done') : 'pending'), hasText: !!(r.w1len || r.w2len) }); });
   const names = [...new Set(R.map(r => String(r.name || '').trim()).filter(Boolean))];
   const wline = (k, r) => { const w = r.wr[k]; if (!w) return '–'; if (w.error) return 'not marked'; const bits = [];
     if (typeof w.mark === 'number') bits.push(`${w.mark}/${w.max || (k === 'w1' ? 5 : 10)}`);
@@ -1641,10 +1641,11 @@ async function teacherTrial(box){
     return out.join(''); };
   box.innerHTML = `<h3 class="h2s">🧪 Trial exam results <span class="ar">نتائج الامتحان التجريبي</span></h3>
     <p class="small muted">Papers: <b>${R.length}</b> · different names: <b>${names.length}</b>. Public page: <a href="/trial" target="_blank">${location.origin}/trial</a> — students write only their name and school. Tap a row for the writing feedback. <span class="ar">الطالب يكتب اسمه ومدرسته فقط. اضغط على الصف لعرض ملاحظات الكتابة.</span></p>
-    <div style="overflow-x:auto"><table class="k"><tr><th>Date</th><th>Name</th><th>School</th><th>Paper</th>${cols.map(c => `<th>${c}</th>`).join('')}<th>W1</th><th>W2</th><th>Total /60</th><th></th></tr>
-    ${R.map((r, i) => `<tr data-txr="${i}" style="cursor:pointer"><td class="small">${new Date(r.t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.school)}</td><td>${esc(r.exam)}</td>${cols.map(c => `<td>${r.secO[c] ? r.secO[c].join('/') : '–'}</td>`).join('')}<td>${r.w1s ?? '–'}</td><td>${r.w2s ?? '–'}</td><td><b>${r.tot ?? '–'}</b></td><td><button class="btn g sm" data-txdel="${esc(r.id)}">✕</button></td></tr><tr id="txd${i}" hidden><td colspan="${6 + cols.length}"><div style="background:#F7F8FB;border:1px solid #E3E7F0;border-radius:8px;padding:8px 10px"><b>Writing 1</b> (${wline('w1', r)})${wdet('w1', r)}<b style="display:block;margin-top:8px">Writing 2</b> (${wline('w2', r)})${wdet('w2', r)}</div></td></tr>`).join('')}</table></div>`;
+    <div style="overflow-x:auto"><table class="k"><tr><th>Date</th><th>Name</th><th>School</th><th>Paper</th>${cols.map(c => `<th>${c}</th>`).join('')}<th>W1</th><th>W2</th><th>Total /60</th><th>Marking</th><th></th></tr>
+    ${R.map((r, i) => `<tr data-txr="${i}" style="cursor:pointer"><td class="small">${new Date(r.t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.school)}</td><td>${esc(r.exam)}</td>${cols.map(c => `<td>${r.secO[c] ? r.secO[c].join('/') : '–'}</td>`).join('')}<td>${r.w1s ?? '–'}</td><td>${r.w2s ?? '–'}</td><td><b>${r.tot ?? '–'}</b></td><td class="small">${r.st === 'pending' ? '⏳ under marking' : r.st === 'failed' ? `<b style="color:#C92A2A">failed</b>${r.hasText ? '' : ' <span class="muted">(text not saved)</span>'}` : '✔'}${r.st !== 'done' && r.hasText ? ` <button class="btn g sm" data-txmark="${esc(r.id)}">Mark now</button>` : ''}</td><td><button class="btn g sm" data-txdel="${esc(r.id)}">✕</button></td></tr><tr id="txd${i}" hidden><td colspan="${6 + cols.length}"><div style="background:#F7F8FB;border:1px solid #E3E7F0;border-radius:8px;padding:8px 10px"><b>Writing 1</b> (${wline('w1', r)})${wdet('w1', r)}<b style="display:block;margin-top:8px">Writing 2</b> (${wline('w2', r)})${wdet('w2', r)}</div></td></tr>`).join('')}</table></div>`;
   box.querySelectorAll('[data-txr]').forEach(tr => tr.onclick = e => { if (e.target.dataset.txdel) return; const d = $('#txd' + tr.dataset.txr); d.hidden = !d.hidden; });
   box.querySelectorAll('[data-txdel]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete?'; return; } await tapi('/api/t/trials/delete', {id: b.dataset.txdel}); teacherTrial(box); });
+  box.querySelectorAll('[data-txmark]').forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = '…'; await tapi('/api/t/grade', {id: b.dataset.txmark}); teacherTrial(box); });
 }
 
 async function teacherVisits(box){
@@ -3445,10 +3446,20 @@ async function txMarkWriting() {
   const body = { exam: S.id, name: S.name, school: S.school, score: S.res.score, max: 45, sec: S.res.sec, w1: S.res.w1, w2: S.res.w2,
     t1: (x.w1 && x.w1.title) ? ('Describe the chart: ' + x.w1.title) : '', t2: (x.w2 && x.w2.task) ? (x.w2.situation + ' ' + x.w2.task).slice(0, 600) : '',
     t1type: x.w1type || 'CH', t2type: x.w2type || 'IE', chart: x.w1type === 'CH' ? x.w1 : null, el: Math.round(S.res.el / 1000) };
-  const j = API_OK ? await api('/api/trial/submit', { method: 'POST', body: JSON.stringify(body) }) : null;
-  if (j && j.id) { S.sid = j.id; S.res.wr = { w1: j.w1, w2: j.w2 };
-    S.res.total = S.res.score + ((j.w1 && !j.w1.error) ? j.w1.mark : 0) + ((j.w2 && !j.w2.error) ? j.w2.mark : 0); }
-  else S.res.wfail = (j && j.error) || 'offline';
+  S.res.wstate = 'pending'; TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
+  if (!API_OK) { S.res.wfail = 'offline'; S.res.wstate = ''; TXH = TXH.map(h => h.at === S.at ? S : h); txSave(); return; }
+  if (!S.sid) {   // step 1: save the paper on the server (fast), so nothing is lost if the page closes
+    const j = await api('/api/trial/submit', { method: 'POST', body: JSON.stringify(body) });
+    if (j && j.id) { S.sid = j.id; TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
+      if (decodeURIComponent(location.hash.slice(1)) === 'RESULT') txRoute('#RESULT'); }
+    else { S.res.wfail = (j && j.error) || 'offline'; S.res.wstate = ''; TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
+      if (decodeURIComponent(location.hash.slice(1)) === 'RESULT') txRoute('#RESULT'); return; }
+  }
+  const g = await api('/api/trial/grade', { method: 'POST', body: JSON.stringify({ id: S.sid }) });   // step 2: mark the writing
+  if (g && g.w1) { S.res.wr = { w1: g.w1, w2: g.w2 };
+    S.res.total = S.res.score + ((g.w1 && !g.w1.error) ? g.w1.mark : 0) + ((g.w2 && !g.w2.error) ? g.w2.mark : 0);
+    S.res.wstate = g.state || 'done'; if (g.state === 'failed') S.res.wfail = 'ai'; }
+  else S.res.wfail = (g && g.error) || 'offline';
   if (S.res.wr && S.res.wr.w1 && S.res.wr.w1.error && S.res.wr.w2 && S.res.wr.w2.error) S.res.wpending = true;
   TXH = TXH.map(h => h.at === S.at ? S : h); txSave();
   if (decodeURIComponent(location.hash.slice(1)) === 'RESULT') txRoute('#RESULT');
@@ -3467,8 +3478,8 @@ function txWCard(title, ar, r, max, minw) {
 }
 function txResult() {
   if (!TXS || !TXS.res) return txStart();
-  const x = XM[TXS.id] || {}, R = TXS.res, wp = !!R.wpending;
-  const shown = wp ? R.score : R.total, showMax = wp ? 45 : TXMAX, pct = Math.round(100 * shown / showMax), L = txLevel(pct);
+  const x = XM[TXS.id] || {}, R = TXS.res, wp = !!R.wpending, pend = (R.wstate === 'pending' || R.wstate === 'failed') && !R.wr;
+  const shown = (wp || pend) ? R.score : R.total, showMax = (wp || pend) ? 45 : TXMAX, pct = Math.round(100 * shown / showMax), L = txLevel(pct);
   const rows = TXSEC.map(([k, n, ar]) => `<tr><td>${esc(n)} <span class="ar">${esc(ar)}</span></td><td><b>${R.sec[k][0]}</b>/${R.sec[k][1]}</td><td>${Math.round(100 * R.sec[k][0] / R.sec[k][1])}%</td></tr>`).join('');
   const weak = TXSEC.map(([k, n, ar]) => ({ k, n, ar, p: Math.round(100 * R.sec[k][0] / R.sec[k][1]) })).filter(o => o.p < 80).sort((a, b) => a.p - b.p);
   let tips = '';
@@ -3479,9 +3490,10 @@ function txResult() {
       <table class="txtab"><tr><th>Section · القسم</th><th>Mark</th><th>%</th></tr>${rows}
       <tr><td>Writing 1 + 2 <span class="ar">الكتابة</span></td><td>${wp ? '<b>قيد المراجعة</b> · with the teacher' : `<b>${Math.max(0, R.total - R.score)}</b>/15`}</td><td>${wp ? '—' : Math.round(100 * Math.max(0, R.total - R.score) / 15) + '%'}</td></tr></table>
       ${wp ? `<div class="txfb2" style="border-left-color:#C92A2A"><h3>⚠️ Writing is with the teacher <span class="ar">الكتابة قيد المراجعة عند المعلم</span></h3><p>The automatic marking service is not available right now, so your two writing tasks are <b>not marked zero</b> — the teacher will read them. Your mark above is the 45 objective items only. <span class="ar">خدمة التصحيح الآلي غير متاحة الآن، فمهمتا الكتابة لم تُحسبا صفرًا، وسيقرأهما المعلم. الدرجة أعلاه للأسئلة الموضوعية فقط (45).</span></p></div>` : ''}
+      ${pend ? `<div class="txfb2" style="border-left-color:#1D6FB8"><h3>⏳ Your paper is saved · ورقتك محفوظة <span class="ar">الكتابة قيد التصحيح</span></h3><p>Your 45 objective items are marked. The two writing tasks are being marked now (about two minutes). You can close this page — your paper is already saved on the server and the teacher can see it. <span class="ar">الأسئلة الموضوعية (45) صُحّحت، ومهمتا الكتابة قيد التصحيح الآن (حوالي دقيقتين). يمكنك إغلاق الصفحة: ورقتك محفوظة على السيرفر والمعلم يقدر يشوفها.</span></p>${R.wstate === 'failed' ? '<p><b>The marking did not finish.</b> Your paper is safe — press «Mark my writing again». <span class="ar">التصحيح ما اكتملش، وورقتك محفوظة. اضغط «صحّح كتابتي مرة أخرى».</span></p>' : ''}</div>` : ''}
       <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="txpdf" style="--c:var(--navy)">⬇ PDF report · تقرير PDF</button>
       <a class="btn g" href="#EXAM">👀 See my marked paper <span class="ar">مراجعة ورقتي</span></a>
-      ${R.wfail ? '<button class="btn g" id="txagain">✍️ Mark my writing again · صحّح كتابتي مرة أخرى</button>' : ''}
+      ${(R.wfail || pend) ? '<button class="btn g" id="txagain">✍️ Mark my writing again · صحّح كتابتي مرة أخرى</button>' : ''}
       <button class="btn g" id="txnew">${TXFIN ? '↩ Back to the exam page · رجوع' : '🔁 Another trial exam · امتحان آخر'}</button></div></div>
     <div id="txfb2">${txWCard('Writing 1 · Chart description', 'الكتابة 1 · وصف الشارت', R.wr && R.wr.w1, 5, 100)}${txWCard('Writing 2 · E-mail', 'الكتابة 2 · رسالة', R.wr && R.wr.w2, 10, 100)}</div>
     ${tips}<div class="panel"><p class="small muted">English Summit 10 · الأستاذ محمد إمام · 93270518 · english-summit-10.a-noweira.workers.dev/trial</p></div>`;

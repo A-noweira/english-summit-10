@@ -161,18 +161,24 @@ export class Board extends DurableObject {
       try { this.sql.exec(q); } catch (e) { /* column already there */ }
     this.env = env;
   }
+    for (const q of ["ALTER TABLE trials ADD COLUMN w1t TEXT", "ALTER TABLE trials ADD COLUMN w2t TEXT", "ALTER TABLE trials ADD COLUMN t1t TEXT", "ALTER TABLE trials ADD COLUMN t2t TEXT",
+                     "ALTER TABLE trials ADD COLUMN t1type TEXT", "ALTER TABLE trials ADD COLUMN t2type TEXT", "ALTER TABLE trials ADD COLUMN chart TEXT", "ALTER TABLE trials ADD COLUMN gstate TEXT"])
+      try { this.sql.exec(q); } catch (e) {}   // save-first: the writing text and its marking state are kept with the paper
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
   /* ---- public trial exam (/trial): no account, name + school only ---- */
   async trialCount(ip) { return this.rows("SELECT COUNT(*) AS n FROM trials WHERE ip=? AND t>?", ip, Date.now() - 3600000)[0].n; }
   async trialSave(b, ip) {
-    this.sql.exec("INSERT INTO trials(id,t,ip,exam,name,school,score,total,sec,wres) VALUES(?,?,?,?,?,?,?,?,?,?)", b.id, Date.now(), ip, b.exam, b.name, b.school, b.score, b.total, b.sec, b.wres);
+    this.sql.exec("INSERT INTO trials(id,t,ip,exam,name,school,score,total,sec,wres,w1t,w2t,t1t,t2t,t1type,t2type,chart,gstate) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      b.id, Date.now(), ip, b.exam, b.name, b.school, b.score, b.total, b.sec, b.wres || "", b.w1t || "", b.w2t || "", b.t1t || "", b.t2t || "", b.t1type || "", b.t2type || "", b.chart || "", b.gstate || "pending");
     return { ok: true };
   }
+  async trialPaper(id) { return this.rows("SELECT * FROM trials WHERE id=?", id)[0] || null; }
+  async trialMarked(id, wres, total, state) { this.sql.exec("UPDATE trials SET wres=?, total=?, gstate=? WHERE id=?", wres, total, state, id); return { ok: true }; }
   /* ---- visitor counter: aggregated per page per day, no personal data ---- */
   visit(day, page) { this.sql.exec("INSERT INTO visits(day, page, n) VALUES(?, ?, 1) ON CONFLICT(day, page) DO UPDATE SET n = n + 1", day, page); return { ok: true }; }
   visits(fromDay) { const out = {}; for (const r of this.rows("SELECT day, page, n FROM visits WHERE day >= ? ORDER BY day", fromDay)) (out[r.day] = out[r.day] || {})[r.page] = r.n; return out; }
 
-  async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total,sec,wres FROM trials ORDER BY t DESC LIMIT 1000"); }
+  async trialList() { return this.rows("SELECT id,t,exam,name,school,score,total,sec,wres,gstate,length(w1t) AS w1len,length(w2t) AS w2len FROM trials ORDER BY t DESC LIMIT 1000"); }
   async trialDel(id) { this.sql.exec("DELETE FROM trials WHERE id=?", id); return { ok: true }; }
 
   /* ---- accounts ---- */
@@ -426,6 +432,33 @@ export class Board extends DurableObject {
 }
 
 let TFAIL = { n: 0, t: 0 };   // simple brake on teacher-password guessing (per worker instance)
+/* ---- grading a saved trial paper: reads the stored text, never the request ---- */
+async function gradePaper(env, board, id) {
+  const row = await board.trialPaper(id);
+  if (!row) return { error: "not found" };
+  const wc = s => (String(s || "").match(/[A-Za-z0-9’']+/g) || []).length;
+  let old = {};
+  try { old = JSON.parse(row.wres || "{}") || {}; } catch (e) {}
+  if (row.gstate === "done" && old.w1 && old.w2) return { id, w1: old.w1, w2: old.w2, state: "done" };
+  if (!row.w1t && !row.w2t) return { id, error: "no saved text", state: "failed", w1: old.w1 || null, w2: old.w2 || null };   // papers saved before save-first: their writing was never stored
+  const s1 = { type: TYPES[row.t1type] ? row.t1type : "EP", topic: row.t1t || "", text: row.w1t || "", words: wc(row.w1t) };
+  const s2 = { type: TYPES[row.t2type] ? row.t2type : "IE", topic: row.t2t || "", text: row.w2t || "", words: wc(row.w2t) };
+  if (s1.type === "CH" && row.chart) { try { s1.chart = JSON.parse(row.chart); } catch (e) {} }
+  const pack = (r, max) => (r && !r.error) ? { mark: r.mark, max: r.max, score: r.score, level: r.level, words: r.words, summary: r.summary, summary_ar: r.summary_ar, strengths: r.strengths, next_steps: r.next_steps, mistakes: (r.mistakes || []).slice(0, 25) } : { error: String((r && r.error) || "ai"), mark: 0, max };
+  const done = k => old[k] && !old[k].error && typeof old[k].mark === "number";
+  const runOne = async (s, keep) => {
+    if (keep) return old[keep];
+    if (s.words < 5) return { empty: true, mark: 0, max: TYPES[s.type].max, words: s.words, summary: "Nothing was written.", summary_ar: "لم تكتب شيئًا." };
+    try { return pack(await aiGrade(env, s), TYPES[s.type].max); } catch (e) { return { error: String((e && e.message) || e), mark: 0, max: TYPES[s.type].max }; }
+  };
+  const w1 = await runOne(s1, done("w1") ? "w1" : null);
+  const w2 = await runOne(s2, done("w2") ? "w2" : null);
+  const state = (w1.error || w2.error) ? "failed" : "done";
+  const total = (Number(row.score) || 0) + (w1.mark || 0) + (w2.mark || 0);
+  await board.trialMarked(id, JSON.stringify({ w1, w2 }).slice(0, 60000), total, state);
+  return { id, w1, w2, state };
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -452,6 +485,7 @@ export default {
         if (p === "/api/t/visits") return json(await board.visits(oday(-7)));
         if (p === "/api/t/trials") return json({ rows: await board.trialList() });
         if (p === "/api/t/trials/delete") { await board.trialDel(clip(body.id, 20)); return json({ ok: true }); }   // last 8 days, aggregated
+        if (p === "/api/t/grade") return json(await gradePaper(env, board, clip(body.id, 40)));
         if (p === "/api/t/accounts") return json(await board.accounts());
         if (p === "/api/t/accounts/add") return json(await board.addAccounts(Array.isArray(body.students) ? body.students : []));
         if (p === "/api/t/accounts/reset") return json(await board.resetPw(user));
@@ -490,25 +524,23 @@ export default {
         return json(await board.login(user, pw, clip(body.device, 80), clip(body.ua, 160)));
       }
       /* ---- public trial exam (/trial): save the paper, then mark the two writing tasks at once ---- */
+      /* save first, mark after: the paper exists the moment the student hands it in */
       if (p === "/api/trial/submit") {
         if (req.method !== "POST") return json({ error: "POST only" }, 405);
         const ip = (await sha256hex("trial-ip:" + (req.headers.get("cf-connecting-ip") || ""))).slice(0, 24);
         if (await board.trialCount(ip) >= 60) return json({ error: "Too many papers from this connection. Try again in an hour. <span class=\"ar\">حاول بعد ساعة.</span>" }, 429);
-        const wc = s => (String(s || "").match(/[A-Za-z0-9’']+/g) || []).length;
-        const w1t = clip(body.w1, 6000), w2t = clip(body.w2, 6000);
-        const s1 = { type: TYPES[body.t1type] ? body.t1type : "CH", topic: clip(body.t1, 600), text: w1t, words: wc(w1t) };
-        const s2 = { type: TYPES[body.t2type] ? body.t2type : "IE", topic: clip(body.t2, 600), text: w2t, words: wc(w2t) };
-        if (s1.type === "CH") s1.chart = cleanChart(body.chart);
-        const pack = (r, max) => (r && !r.error) ? { mark: r.mark, max: r.max, score: r.score, level: r.level, words: r.words, summary: r.summary, summary_ar: r.summary_ar, strengths: r.strengths, next_steps: r.next_steps, mistakes: (r.mistakes || []).slice(0, 25) } : { error: String((r && r.error) || "ai"), mark: 0, max };
-        const runOne = async s => {
-          if (s.words < 5) return { empty: true, mark: 0, max: TYPES[s.type].max, words: s.words, summary: "Nothing was written.", summary_ar: "لم تكتب شيئًا." };
-          try { return pack(await aiGrade(env, s), TYPES[s.type].max); } catch (e) { return { error: String((e && e.message) || e), mark: 0, max: TYPES[s.type].max }; }
-        };
-        const w1 = await runOne(s1), w2 = await runOne(s2);
         const id = crypto.randomUUID().slice(0, 8);
         const score = Math.max(0, Math.min(45, Number(body.score) || 0));
-        await board.trialSave({ id, exam: clip(body.exam, 20), name: clip(body.name, 80), school: clip(body.school, 120), score, total: score + (w1.mark || 0) + (w2.mark || 0), sec: JSON.stringify(body.sec || {}), wres: JSON.stringify({ w1, w2 }).slice(0, 60000) }, ip);
-        return json({ id, w1, w2 });
+        let chart = "";
+        try { if (body.chart) chart = JSON.stringify(cleanChart(body.chart)); } catch (e) {}
+        await board.trialSave({ id, exam: clip(body.exam, 20), name: clip(body.name, 80), school: clip(body.school, 120), score, total: score,
+          sec: JSON.stringify(body.sec || {}), wres: "", w1t: clip(body.w1, 6000), w2t: clip(body.w2, 6000), t1t: clip(body.t1, 600), t2t: clip(body.t2, 600),
+          t1type: TYPES[body.t1type] ? body.t1type : "EP", t2type: TYPES[body.t2type] ? body.t2type : "IE", chart, gstate: "pending" }, ip);
+        return json({ id, pending: true, score });
+      }
+      if (p === "/api/trial/grade") {
+        if (req.method !== "POST") return json({ error: "POST only" }, 405);
+        return json(await gradePaper(env, board, clip(body.id, 40)));
       }
       /* ---- everything else needs a valid session ---- */
       const me = await board.session(req.headers.get("x-session") || "");
