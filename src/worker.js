@@ -160,10 +160,10 @@ export class Board extends DurableObject {
     for (const q of ["ALTER TABLE subs ADD COLUMN chart TEXT", "ALTER TABLE accounts ADD COLUMN plan TEXT DEFAULT 'full'"])
       try { this.sql.exec(q); } catch (e) { /* column already there */ }
     this.env = env;
-  }
     for (const q of ["ALTER TABLE trials ADD COLUMN w1t TEXT", "ALTER TABLE trials ADD COLUMN w2t TEXT", "ALTER TABLE trials ADD COLUMN t1t TEXT", "ALTER TABLE trials ADD COLUMN t2t TEXT",
                      "ALTER TABLE trials ADD COLUMN t1type TEXT", "ALTER TABLE trials ADD COLUMN t2type TEXT", "ALTER TABLE trials ADD COLUMN chart TEXT", "ALTER TABLE trials ADD COLUMN gstate TEXT"])
       try { this.sql.exec(q); } catch (e) {}   // save-first: the writing text and its marking state are kept with the paper
+  }
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
   /* ---- public trial exam (/trial): no account, name + school only ---- */
   async trialCount(ip) { return this.rows("SELECT COUNT(*) AS n FROM trials WHERE ip=? AND t>?", ip, Date.now() - 3600000)[0].n; }
