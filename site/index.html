@@ -2363,7 +2363,7 @@ function practiceWriting(){
 function examList(){
   const it = x => `<a href="#${x.id}"><span>${esc(x.label)}</span><span class="pill">${(ST.best || {})[x.id] != null ? ST.best[x.id] + '%' : '2½ hours · 60 marks'}</span></a>`;
   return `<div class="ph"><h1>Exams</h1><span class="ar">الاختبارات الكاملة</span></div>
-   <div class="note small">Three full model exams to start — Model Exams 1, 2 and 3 (more from your teacher on request) — in the real exam form: Listening 15 · Grammar 5 · Vocabulary 5 · Reading 20 · Writing 15 = 60 marks. Do each one in 2½ hours. Items 1–45 are marked at once; the chart and e-mail get a model answer and can be sent for AI marking. The listening is played inside the page (two speakers, natural medium speed, each part twice). <span class="ar">25 نموذجًا كاملًا بمواصفات الامتحان (60 درجة، ساعتان ونصف): التصحيح فوري، والكتابة بالتصحيح، والاستماع مدمج داخل الصفحة.</span></div>
+   <div class="note small">Three full model exams to start — Model Exams 1, 2 and 3 (more from your teacher on request) — in the real exam form: Listening 15 · Grammar 5 · Vocabulary 5 · Reading 20 · Writing 15 = 60 marks. Do each one in 2½ hours. Items 1–45 are marked at once; the chart and e-mail get a model answer and can be sent for AI marking. The listening is played inside the page (two speakers, natural medium speed, each part twice). <span class="ar">25 نماذج كاملة بمواصفات الامتحان (60 درجة، ساعتان ونصف): التصحيح فوري، والكتابة بالتصحيح، والاستماع مدمج داخل الصفحة.</span></div>
    <div class="panel list" style="padding:0">${MODELS3().map(it).join('')}</div>`;
 }
 
