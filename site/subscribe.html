@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Summit 10 · الفصل الثاني</title>
+<style>
+:root{--navy:#173B73;--ink:#1B2432;--muted:#667085;--line:#E4E9F2;--orange:#FFB02E}
+body{margin:0;background:#F5F7FB;color:var(--ink);font:16px/1.65 Nunito,system-ui,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(23,59,115,.05)}
+h1{margin:0 0 6px;color:var(--navy);font-size:26px}
+h3{margin:18px 0 6px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.big{font-size:44px;font-weight:900;color:var(--navy);line-height:1}
+.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:800}
+.hd{background:var(--navy);color:#fff;padding:14px 0} .hd .wrap{display:flex;align-items:center;gap:10px;padding:0 18px}
+</style></head><body>
+<div class="hd"><div class="wrap"><b>English Summit 10</b></div></div>
+<div class="wrap"><div id="app"></div></div>
+<script>
+const SUB = { on: false, price: "10", cur: "ر.ع", wa: "96893270518", grade: "الصف العاشر", msg: "أريد الاشتراك في English Summit للفصل الثاني — الصف العاشر" };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById('app');
+if (!SUB.on) {
+  app.innerHTML = `<div class="panel"><h1>الفصل الثاني</h1><p class="muted">صفحة الاشتراك للفصل الدراسي الثاني قيد التجهيز.</p><p class="small"><a href="/">◀ رجوع للمنصة</a></p></div>`;
+} else {
+  const wa = "https://wa.me/" + SUB.wa + "?text=" + encodeURIComponent(SUB.msg);
+  app.innerHTML = `
+    <div class="panel">
+      <h1>الفصل الثاني معانا</h1>
+      <p class="muted">Semester 2 · ${esc(SUB.grade)}</p>
+      <h3>إيه اللي هتاخده</h3>
+      <ul class="small" style="padding-inline-start:20px">
+        <li>كل وحدات الفصل الثاني كاملة: مفردات وقواعد وقراءة وكتابة.</li>
+        <li>امتحانات كاملة على شكل الامتحان الحقيقي، بتصحيح فوري وتقرير PDF.</li>
+        <li>Writing Lab: تكتب وتبعتها، وتاخد تصحيح وملاحظات على كتابتك.</li>
+        <li>المنصة بتفتح على الموبايل واللابتوب، وتقدر تكمل من حيث وقفت.</li>
+      </ul>
+      <div class="panel" style="background:#FFF8EC;border-color:#FFB02E">
+        <div class="big">${SUB.price} <span style="font-size:18px">${SUB.cur}</span></div>
+        <div>للفصل الدراسي الثاني كامل · ${esc(SUB.grade)}</div>
+      </div>
+      <h3>إزاي تشترك</h3>
+      <ol class="small" style="padding-inline-start:20px">
+        <li>اضغط زر واتساب تحت.</li>
+        <li>ابعت اسمك وصفك في الرسالة.</li>
+        <li>هيوصلك اسم المستخدم وكلمة المرور، وتدخل على المنصة على طول.</li>
+      </ol>
+      <a class="btn" href="${wa}" target="_blank" rel="noopener">اشترك على واتساب</a>
+      <p class="small muted" style="margin-top:14px">لو عندك سؤال قبل الاشتراك، ابعت على نفس الرقم.</p>
+      <p class="small"><a href="/">◀ رجوع للمنصة</a></p>
+    </div>`;
+}
+</script></body></html>
