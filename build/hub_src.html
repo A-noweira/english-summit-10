@@ -3301,7 +3301,7 @@ function txChooser(){
              ['Grade 12', 'الصف الثاني عشر', 'https://english-summit.a-noweira.workers.dev/trial']];
   const F = [['10', 'https://english-summit-10.a-noweira.workers.dev/final'], ['11', 'https://english-summit-11.a-noweira.workers.dev/final'], ['12', 'https://english-summit.a-noweira.workers.dev/final']];
   return `<div class="panel" id="txgrade"><h2 class="h2s">Choose your grade <span class="ar">اختر صفك</span></h2>
-    <p class="small muted">Five full trial exams for your grade — no account, no password. <span class="ar">خمسة امتحانات تجريبية كاملة لصفك، بدون حساب وبدون كلمة مرور.</span></p>
+    <p class="small muted">Three full trial exams for your grade — no account, no password. <span class="ar">ثلاثة امتحانات تجريبية كاملة لصفك، بدون حساب وبدون كلمة مرور.</span></p>
     <div class="row" style="justify-content:flex-start">${G.map(([en, ar, url]) => `<a class="btn" style="text-decoration:none" href="${url}">${en} · ${ar}</a>`).join('')}</div>
     <p class="small" style="margin:12px 0 0;line-height:1.7">Compiled final paper · الورقة النهائية المجمّعة: ${F.map(([n, url]) => `<a href="${url}" style="font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:2px">Grade ${n}</a>`).join(' · ')}</p></div>`;
 }
@@ -3329,7 +3329,7 @@ function txStart() {
       <label>School · المدرسة<input id="txsc" maxlength="120" placeholder="e.g. Khalid bin Al-Walid School"></label></div>
       <div class="row" style="justify-content:flex-start"><button class="btn txbig" id="txreg" style="--c:var(--orange)">Continue ▶ <span class="ar">متابعة</span></button></div><div class="fb" id="txfb"></div></div>
       <div class="panel"><h3 class="h2s" style="font-size:18px">What you get <span class="ar">ماذا تحصل</span></h3><ul class="txrules">
-      <li>5 full trial exams · 2½ hours each · mark, feedback and a PDF report. <span class="ar">5 امتحانات كاملة، ساعتان ونصف لكل امتحان، مع الدرجة والتغذية الراجعة وتقرير PDF.</span></li>
+      <li>3 full trial exams · 2½ hours each · mark, feedback and a PDF report. <span class="ar">3 امتحانات كاملة، ساعتان ونصف لكل امتحان، مع الدرجة والتغذية الراجعة وتقرير PDF.</span></li>
       <li>60 marks: listening 15 · grammar 5 · vocabulary 5 · reading 20 · writing 15. <span class="ar">60 درجة: استماع 15 · قواعد 5 · مفردات 5 · قراءة 20 · كتابة 15.</span></li>
       <li>Your writing is marked with feedback on every mistake. <span class="ar">تُصحَّح كتابتك مع ملاحظات على كل خطأ.</span></li></ul></div></div>`;
   }
