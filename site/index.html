@@ -3605,6 +3605,9 @@ const SUB = {
 
 
 <script>window.ESJ_GRADE='10';</script>
+
+
+<script>window.ESJ_GRADE='10';</script>
 <style>
 .esov{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:none}
 .esov.on{display:block}
@@ -3625,7 +3628,8 @@ const SUB = {
 (function(){
   if (window.__esj) return; window.__esj = 1;
   var GRADE = window.ESJ_GRADE || null;
-  var SUB = 'https://summit-hub.a-noweira.workers.dev/subscribe?g=';
+  var SUB = 'https://english-summit-junior.a-noweira.workers.dev/#offer/';
+  var CHAN = 'https://whatsapp.com/channel/0029VbEA1z4CXC3NMMtZjX0A';
 
   /* ---- offer popup: after the marks are shown only ---- */
   var offer = null;
@@ -3636,7 +3640,8 @@ const SUB = {
     el.innerHTML = '<div class="bx"><button class="x" aria-label="close">\u00d7</button>'
       + '<img src="/ad.jpg" alt="English Summit offer" onerror="this.style.display=\'none\'">'
       + '<div class="ct"><a class="buy" href="#" target="_blank" rel="noopener">اشترك الآن · Subscribe now</a>'
-      + '<small>عرض خاص لهذا اليوم · Special offer</small></div></div>';
+      + '<small>عرض خاص لهذا اليوم · Special offer</small>'
+      + '<a href="' + CHAN + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:#14306B;font-weight:800;font-size:12.5px;text-decoration:none">تابع قناة واتساب · Follow the channel</a></div></div>';
     document.body.appendChild(el);
     el.querySelector('.x').onclick = function(){ el.classList.remove('on'); };
     return el;
@@ -3657,13 +3662,14 @@ const SUB = {
     if (el) return el;
     el = document.createElement('div'); el.className = 'esvb'; el.id = 'esvb';
     el.innerHTML = '<div class="inner"><button class="x" aria-label="close">\u00d7</button>'
-      + '<video src="/explainer.mp4" poster="/explainer.jpg" playsinline muted autoplay preload="metadata"></video>'
+      + '<video id="esvv" src="/explainer.mp4" poster="/explainer.jpg" playsinline controls muted autoplay preload="auto" webkit-playsinline></video>'
       + '<div class="cap">كيف تستخدم المنصة · How to use the platform</div></div>';
     var host = document.querySelector('#app') || document.body;
     host.insertBefore(el, host.firstChild);
     el.querySelector('.x').onclick = function(){ el.classList.remove('on'); try { sessionStorage.setItem('esv-seen','1'); } catch(e){} var v=el.querySelector('video'); if (v) v.pause(); };
     var v = el.querySelector('video');
     v.addEventListener('error', function(){ el.classList.remove('on'); });
+    v.addEventListener('click', function(){ if (v.paused) { v.play().catch(function(){}); } });   // tapping the poster starts it
     return el;
   }
   window.esVideoTop = function(){

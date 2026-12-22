@@ -462,6 +462,23 @@ async function gradePaper(env, board, id) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (/\/explainer\.mp4$/.test(url.pathname)) {   // byte ranges so iOS can play the explainer
+      const range = req.headers.get("range");
+      const asset = await env.ASSETS.fetch(new Request(url.toString(), { method: "GET" }));
+      if (!asset.ok) return asset;
+      const buf = await asset.arrayBuffer();
+      const size = buf.byteLength;
+      const base = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "public, max-age=3600" };
+      if (!range) return new Response(buf, { status: 200, headers: Object.assign({ "content-length": String(size) }, base) });
+      const m = /bytes=(\d*)-(\d*)/.exec(range);
+      let start = m && m[1] ? parseInt(m[1], 10) : 0;
+      let end = m && m[2] ? parseInt(m[2], 10) : size - 1;
+      if (isNaN(start) || start < 0) start = 0;
+      if (isNaN(end) || end >= size) end = size - 1;
+      if (start > end) return new Response(null, { status: 416, headers: { "content-range": "bytes */" + size } });
+      const chunk = buf.slice(start, end + 1);
+      return new Response(chunk, { status: 206, headers: Object.assign({ "content-range": "bytes " + start + "-" + end + "/" + size, "content-length": String(chunk.byteLength) }, base) });
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     const board = env.BOARD.get(env.BOARD.idFromName("main"));
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
