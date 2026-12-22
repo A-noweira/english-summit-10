@@ -3659,4 +3659,71 @@ const SUB = {
 })();
 </script>
 
+<style>
+.esv{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(8,18,40,.78);backdrop-filter:blur(2px)}
+.esv.on{display:flex;align-items:center;justify-content:center;padding:14px}
+.esv .box{width:min(94vw,420px);background:#0E1B36;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.45);position:relative}
+.esv video{display:block;width:100%;height:auto;background:#000}
+.esv .top{position:absolute;top:8px;right:8px;left:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.esv .top > *{pointer-events:auto}
+.esv .sk{background:rgba(255,255,255,.94);color:#14306B;border:0;border-radius:999px;padding:9px 15px;font:800 14px/1 "Cairo",system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.esv .sd{background:rgba(20,48,107,.85);color:#fff;border:0;border-radius:999px;width:38px;height:38px;font:700 16px/1 system-ui;cursor:pointer}
+.esv .cap{padding:10px 12px 12px;text-align:center;color:#fff;font:700 14px/1.4 "Cairo",system-ui}
+.esv .cap small{display:block;color:#B9C6E4;font-weight:600;font-size:12px;margin-top:3px}
+</style>
+<script>
+(function(){
+  if (window.__esv) return; window.__esv = 1;
+  var node = null, cb = null, shownThisRoute = false, lastRoute = null;
+  function ensure(){
+    if (document.getElementById('esv')) return document.getElementById('esv');
+    var el = document.createElement('div'); el.className = 'esv'; el.id = 'esv';
+    el.innerHTML = '<div class="box">'
+      + '<div class="top"><button class="sk" id="esvsk">تخطي · Skip</button><button class="sd" id="esvsd" title="sound">🔈</button></div>'
+      + '<video id="esvv" src="/explainer.mp4" poster="/explainer.jpg" playsinline muted autoplay preload="metadata"></video>'
+      + '<div class="cap">كيف تستخدم المنصة · How to use the platform<small>الدقيقة الأولى تشرح كل شيء · the first minute explains everything</small></div>'
+      + '</div>';
+    document.body.appendChild(el);
+    el.querySelector('#esvsk').onclick = function(){ close(); };
+    el.querySelector('#esvsd').onclick = function(){
+      var v = el.querySelector('#esvv'); v.muted = !v.muted;
+      this.textContent = v.muted ? '🔈' : '🔊';
+      if (!v.muted) v.play().catch(function(){});
+    };
+    var v = el.querySelector('#esvv');
+    v.addEventListener('ended', function(){ close(); });
+    v.addEventListener('error', function(){ close(); });   // never trap a student behind a broken video
+    return el;
+  }
+  function open(callback){
+    cb = callback || null;
+    var el = ensure(); el.classList.add('on');
+    var v = el.querySelector('#esvv');
+    try { v.currentTime = 0; v.muted = true; v.play().catch(function(){}); } catch (e) {}
+  }
+  function close(){
+    var el = document.getElementById('esv'); if (el) el.classList.remove('on');
+    var v = el && el.querySelector('#esvv'); if (v) { try { v.pause(); } catch (e) {} }
+    try { sessionStorage.setItem('esv-seen', '1'); } catch (e) {}
+    var f = cb; cb = null; if (f) f();
+  }
+  window.esVideoOpen = open;
+  window.esVideoSeen = function(){ try { return sessionStorage.getItem('esv-seen') === '1'; } catch (e) { return false; } };
+  function looksEntry(){
+    var h = (location.hash||'') + ' ' + (location.pathname||'');
+    return /trial|\/trial|#exam|#e\d|#mt-|#tx-|#final|#grade\/|#paper\//i.test(h);
+  }
+  function auto(){
+    var r = (location.pathname||'') + (location.hash||'');
+    if (r === lastRoute) return;
+    lastRoute = r;
+    if (!looksEntry() || window.esVideoSeen()) return;
+    setTimeout(function(){ if (!window.esVideoSeen()) open(); }, 700);
+  }
+  addEventListener('hashchange', auto);
+  if (document.readyState === 'complete') auto(); else addEventListener('load', auto);
+  setTimeout(auto, 900); setTimeout(auto, 2600);
+})();
+</script>
+
 
