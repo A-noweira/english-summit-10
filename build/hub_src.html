@@ -3603,6 +3603,12 @@ txSetup(); route(); gate();
   addEventListener('popstate', route);
   if (document.readyState === 'complete') route(); else addEventListener('load', route);
   setTimeout(route, 800); setTimeout(route, 2500);
+  var ticks = 0;
+  var iv = setInterval(function(){   // a page render can wipe the popup: put it back while the student is still on the exam view
+    ticks++;
+    if (ticks > 12) { clearInterval(iv); return; }
+    if (!dismissed && looksExam() && !document.getElementById('esov')) show();
+  }, 1500);
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest ? e.target.closest('button,a') : null;
     if (!t) return;
