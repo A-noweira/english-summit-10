@@ -3558,6 +3558,47 @@ txSetup(); route(); gate();
 <!-- English Summit · semester-2 subscription block
      Paste this just before 
 
+
+
+</body> on any platform page.
+     Change price / number / grade in the SUB object only. -->
+<script>
+const SUB = {
+  on: true,                     // true = the block appears under a finished exam result
+  price: "10",                   // OMR, whole second semester
+  cur: "ر.ع",
+  wa: "96893270518",             // international format, no +
+  grade: "الصف العاشر",           // change per platform
+  msg: "أريد الاشتراك في English Summit للفصل الثاني — الصف العاشر"
+};
+(function () {
+  if (!SUB.on) return;
+  const html = () => `
+    <div class="panel" style="border:2px solid #FFB02E;margin-top:18px">
+      <h3 style="margin:0 0 2px">كمّل معانا الفصل الثاني</h3>
+      <div class="small muted" style="margin-bottom:8px">Continue with Semester 2</div>
+      <p class="small muted" style="margin:0 0 10px">الفصل الأول خلص، والفصل الثاني جاهز على نفس المنصة.</p>
+      <ul class="small" style="margin:0 0 12px;padding-inline-start:20px">
+        <li>كل وحدات الفصل الثاني: المفردات والقواعد والقراءة</li>
+        <li>امتحانات كاملة بتصحيح فوري وتقرير PDF</li>
+        <li>Writing Lab بتصحيح كتابتك وملاحظات عليها</li>
+      </ul>
+      <a class="btn" style="text-decoration:none;display:inline-block" href="https://summit-hub.a-noweira.workers.dev/subscribe?g=10" target="_blank" rel="noopener">اشترك في الفصل الثاني · ${SUB.price} ${SUB.cur}</a>
+      <a class="btn g" style="text-decoration:none;display:inline-block;margin-top:8px" href="https://whatsapp.com/channel/0029VbEA1z4CXC3NMMtZjX0A" target="_blank" rel="noopener">قناة أخبار المنصات على واتساب</a>
+    </div>`;
+  const tick = () => {
+    const box = document.getElementById('score');
+    if (!box || box.dataset.subDone) return;
+    const t = box.innerText || '';
+    if (!/\d+\s*\/\s*\d+/.test(t)) return;          // only once a result with a mark is on screen
+    if (box.querySelector('.xrev')) return;         // not the "before you check" panel
+    box.dataset.subDone = '1';
+    box.insertAdjacentHTML('beforeend', html());
+  };
+  setInterval(tick, 1500);
+  document.addEventListener('click', () => setTimeout(tick, 400), true);
+})();
+</script>
 <style>
 .esov{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:none}
 .esov.on{display:block}
@@ -3604,9 +3645,9 @@ txSetup(); route(); gate();
   if (document.readyState === 'complete') route(); else addEventListener('load', route);
   setTimeout(route, 800); setTimeout(route, 2500);
   var ticks = 0;
-  var iv = setInterval(function(){   // a page render can wipe the popup: put it back while the student is still on the exam view
+  var iv = setInterval(function(){
     ticks++;
-    if (ticks > 12) { clearInterval(iv); return; }
+    if (ticks > 20) { clearInterval(iv); return; }
     if (!dismissed && looksExam() && !document.getElementById('esov')) show();
   }, 1500);
   document.addEventListener('click', function(e){
@@ -3618,43 +3659,4 @@ txSetup(); route(); gate();
 })();
 </script>
 
-</body> on any platform page.
-     Change price / number / grade in the SUB object only. -->
-<script>
-const SUB = {
-  on: true,                     // true = the block appears under a finished exam result
-  price: "10",                   // OMR, whole second semester
-  cur: "ر.ع",
-  wa: "96893270518",             // international format, no +
-  grade: "الصف العاشر",           // change per platform
-  msg: "أريد الاشتراك في English Summit للفصل الثاني — الصف العاشر"
-};
-(function () {
-  if (!SUB.on) return;
-  const html = () => `
-    <div class="panel" style="border:2px solid #FFB02E;margin-top:18px">
-      <h3 style="margin:0 0 2px">كمّل معانا الفصل الثاني</h3>
-      <div class="small muted" style="margin-bottom:8px">Continue with Semester 2</div>
-      <p class="small muted" style="margin:0 0 10px">الفصل الأول خلص، والفصل الثاني جاهز على نفس المنصة.</p>
-      <ul class="small" style="margin:0 0 12px;padding-inline-start:20px">
-        <li>كل وحدات الفصل الثاني: المفردات والقواعد والقراءة</li>
-        <li>امتحانات كاملة بتصحيح فوري وتقرير PDF</li>
-        <li>Writing Lab بتصحيح كتابتك وملاحظات عليها</li>
-      </ul>
-      <a class="btn" style="text-decoration:none;display:inline-block" href="https://summit-hub.a-noweira.workers.dev/subscribe?g=10" target="_blank" rel="noopener">اشترك في الفصل الثاني · ${SUB.price} ${SUB.cur}</a>
-      <a class="btn g" style="text-decoration:none;display:inline-block;margin-top:8px" href="https://whatsapp.com/channel/0029VbEA1z4CXC3NMMtZjX0A" target="_blank" rel="noopener">قناة أخبار المنصات على واتساب</a>
-    </div>`;
-  const tick = () => {
-    const box = document.getElementById('score');
-    if (!box || box.dataset.subDone) return;
-    const t = box.innerText || '';
-    if (!/\d+\s*\/\s*\d+/.test(t)) return;          // only once a result with a mark is on screen
-    if (box.querySelector('.xrev')) return;         // not the "before you check" panel
-    box.dataset.subDone = '1';
-    box.insertAdjacentHTML('beforeend', html());
-  };
-  setInterval(tick, 1500);
-  document.addEventListener('click', () => setTimeout(tick, 400), true);
-})();
-</script>
 
