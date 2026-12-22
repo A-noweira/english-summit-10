@@ -3611,6 +3611,9 @@ const SUB = {
 
 
 <script>window.ESJ_GRADE='10';</script>
+
+
+<script>window.ESJ_GRADE='10';</script>
 <style>
 .esov{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:none}
 .esov.on{display:block}
@@ -3625,6 +3628,9 @@ const SUB = {
 .esvb .inner{max-width:760px;margin:0 auto;position:relative}
 .esvb video{display:block;width:100%;max-height:38vh;background:#000}
 .esvb .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#14306B;font:700 17px/1 system-ui;cursor:pointer}
+.esvb .ph{position:relative;background:#000}
+.esvb .ph img{display:block;width:100%;max-height:38vh;object-fit:cover}
+.esvb .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:999px;background:rgba(255,122,26,.96);color:#fff;font:800 14px/1 "Cairo",system-ui;padding:12px 18px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .esvb .cap{color:#fff;font:700 12.5px/1.3 "Cairo",system-ui;text-align:center;padding:6px 10px 8px}
 </style>
 <script>
@@ -3658,28 +3664,32 @@ const SUB = {
     el.classList.add('on');
   };
 
-  /* ---- explainer: a banner at the top of the exams page, once per session ---- */
-  var vid = null;
+  /* ---- explainer: poster banner at the top of the exams page ---- */
   function ensureVideo(){
     var el = document.getElementById('esvb');
     if (el) return el;
     el = document.createElement('div'); el.className = 'esvb'; el.id = 'esvb';
     el.innerHTML = '<div class="inner"><button class="x" aria-label="close">\u00d7</button>'
-      + '<video id="esvv" src="/explainer.mp4" poster="/explainer.jpg" playsinline controls muted autoplay preload="auto" webkit-playsinline></video>'
+      + '<div class="ph" id="esvph"><img src="/explainer.jpg" alt="explainer"><button class="pl" id="esvpl">\u25b6 شاهد الشرح · Play</button></div>'
+      + '<video id="esvv" src="/explainer.mp4" poster="/explainer.jpg" playsinline controls muted preload="none" webkit-playsinline style="display:none"></video>'
       + '<div class="cap">كيف تستخدم المنصة · How to use the platform</div></div>';
     var tb = document.getElementById('topbar');
-    if (tb && tb.parentNode) tb.parentNode.insertBefore(el, tb.nextSibling);   // the offer strip stays first
+    if (tb && tb.parentNode) tb.parentNode.insertBefore(el, tb.nextSibling);
     else { var host = document.querySelector('#app') || document.body; host.insertBefore(el, host.firstChild); }
-    el.querySelector('.x').onclick = function(){ el.classList.remove('on'); try { sessionStorage.setItem('esv-seen','1'); } catch(e){} var v=el.querySelector('video'); if (v) v.pause(); };
-    var v = el.querySelector('video');
-    v.addEventListener('error', function(){ el.classList.remove('on'); });
-    v.addEventListener('click', function(){ if (v.paused) { v.play().catch(function(){}); } });   // tapping the poster starts it
+    el.querySelector('.x').onclick = function(){ el.classList.remove('on'); try { sessionStorage.setItem('esv-seen','1'); } catch(e){} };
+    var v = el.querySelector('video'), ph = el.querySelector('#esvph');
+    function play(){ ph.style.display = 'none'; v.style.display = 'block'; v.play().catch(function(){ v.controls = true; }); }
+    el.querySelector('#esvpl').onclick = play;
+    v.addEventListener('error', function(){ v.style.display = 'none'; ph.style.display = 'block'; });   // never leave an empty hole
     return el;
   }
   window.esVideoTop = function(){
     try { if (sessionStorage.getItem('esv-seen') === '1') return; } catch (e) {}
     var el = ensureVideo(); el.classList.add('on');
-    try { el.querySelector('video').play().catch(function(){}); } catch (e) {}
+  };
+  window.esVideoKeep = function(){          // a page render can wipe the banner: put it back
+    var el = document.getElementById('esvb');
+    if (!el || !el.classList.contains('on')) window.esVideoTop();
   };
 
   /* ---- triggers ---- */
@@ -3700,12 +3710,12 @@ const SUB = {
     var u = (location.pathname || '') + (location.hash || '');
     if (u === lastU) return;
     lastU = u;
-    if (onExamsPage()) setTimeout(function(){ if (onExamsPage()) window.esVideoTop(); }, 900);
+    if (onExamsPage()) setTimeout(function(){ if (onExamsPage()) window.esVideoKeep(); }, 900);
   }
   addEventListener('hashchange', route);
   if (document.readyState === 'complete') route(); else addEventListener('load', route);
   setTimeout(route, 900); setTimeout(route, 2600);
-  var n = 0, iv = setInterval(function(){ n++; if (n > 12) { clearInterval(iv); return; } if (onExamsPage()) window.esVideoTop(); }, 1500);
+  var n = 0, iv = setInterval(function(){ n++; if (n > 40) { clearInterval(iv); return; } if (onExamsPage()) window.esVideoKeep(); }, 1200);
 })();
 </script>
 
