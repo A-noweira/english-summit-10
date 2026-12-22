@@ -3608,6 +3608,9 @@ const SUB = {
 
 
 <script>window.ESJ_GRADE='10';</script>
+
+
+<script>window.ESJ_GRADE='10';</script>
 <style>
 .esov{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:none}
 .esov.on{display:block}
@@ -3664,8 +3667,9 @@ const SUB = {
     el.innerHTML = '<div class="inner"><button class="x" aria-label="close">\u00d7</button>'
       + '<video id="esvv" src="/explainer.mp4" poster="/explainer.jpg" playsinline controls muted autoplay preload="auto" webkit-playsinline></video>'
       + '<div class="cap">كيف تستخدم المنصة · How to use the platform</div></div>';
-    var host = document.querySelector('#app') || document.body;
-    host.insertBefore(el, host.firstChild);
+    var tb = document.getElementById('topbar');
+    if (tb && tb.parentNode) tb.parentNode.insertBefore(el, tb.nextSibling);   // the offer strip stays first
+    else { var host = document.querySelector('#app') || document.body; host.insertBefore(el, host.firstChild); }
     el.querySelector('.x').onclick = function(){ el.classList.remove('on'); try { sessionStorage.setItem('esv-seen','1'); } catch(e){} var v=el.querySelector('video'); if (v) v.pause(); };
     var v = el.querySelector('video');
     v.addEventListener('error', function(){ el.classList.remove('on'); });
