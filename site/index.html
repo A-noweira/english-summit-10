@@ -3629,7 +3629,11 @@ const SUB = {
     if (x && !x.__w) { x.__w = 1; x.onclick = function(){ el.classList.remove('on'); dismissed = true; }; }
     return el;
   }
-  function show(){ ensure().classList.add('on'); }
+  function show(){
+    var v = document.getElementById('esv');
+    if (v && v.classList.contains('on')) { setTimeout(show, 2500); return; }   // let the explainer finish or be skipped first
+    ensure().classList.add('on');
+  }
   window.esOfferShow = function(){ dismissed = false; show(); };
   function looksExam(){
     var h = (location.hash||'') + ' ' + (location.pathname||'');
