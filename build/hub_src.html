@@ -3724,6 +3724,12 @@ const SUB = {
     if (!looksEntry() || window.esVideoSeen()) return;
     setTimeout(function(){ if (!window.esVideoSeen()) open(); }, 700);
   }
+  document.addEventListener('click', function(e){   // a student pressing Start also gets the explainer, once
+    var t = e.target && e.target.closest ? e.target.closest('button,a') : null;
+    if (!t || t.closest('#esv')) return;
+    var s = (t.id || '') + ' ' + (t.innerText || '');
+    if (/start|begin|open|ابدأ|افتح/i.test(s) && !window.esVideoSeen()) setTimeout(function(){ if (!window.esVideoSeen()) open(); }, 300);
+  }, true);
   addEventListener('hashchange', auto);
   if (document.readyState === 'complete') auto(); else addEventListener('load', auto);
   setTimeout(auto, 900); setTimeout(auto, 2600);
