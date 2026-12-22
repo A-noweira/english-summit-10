@@ -3557,45 +3557,58 @@ txSetup(); route(); gate();
 })();
 </script>
 <!-- English Summit · semester-2 subscription block
-     Paste this just before <style>
-.esov{position:fixed;inset:0;z-index:9999;display:none;pointer-events:none}
+     Paste this just before 
+
+<style>
+.esov{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:none}
 .esov.on{display:block}
-.esov .bx{pointer-events:auto;position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(88vw,340px);background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(20,48,107,.28);overflow:hidden;border:1px solid #DCE2EE}
+.esov .bx{pointer-events:auto;position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(86vw,330px);background:#fff;border-radius:16px;box-shadow:0 14px 44px rgba(20,48,107,.3);overflow:hidden;border:1px solid #DCE2EE}
 .esov img{display:block;width:100%;height:auto}
 .esov .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(20,48,107,.85);color:#fff;font:700 17px/1 system-ui;cursor:pointer;display:grid;place-items:center}
 .esov .ct{padding:10px 12px 12px;text-align:center}
 .esov .ct a{display:block;background:#FF7A1A;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:11px 12px;font-size:14.5px}
 .esov .ct small{display:block;color:#5D6984;font-size:11.5px;margin-top:6px}
 </style>
-<div class="esov" id="esov"><div class="bx">
-  <button class="x" id="esovx" aria-label="close">×</button>
-  <img src="/ad.jpg" alt="English Summit offer" onerror="this.style.display='none'">
-  <div class="ct">
-    <a href="https://whatsapp.com/channel/0029VbEA1z4CXC3NMMtZjX0A" target="_blank" rel="noopener">تابع قناة واتساب · Follow the channel</a>
-    <small>عرض خاص لهذا اليوم · Special offer</small>
-  </div>
-</div></div>
 <script>
 (function(){
   if (window.__esov) return; window.__esov = 1;
-  var el = document.getElementById('esov');
-  function hide(){ el.classList.remove('on'); }
-  function show(){ el.classList.add('on'); }
-  document.getElementById('esovx').onclick = hide;
-  window.esOfferShow = show;
+  var HTML = '<div class="bx"><button class="x" aria-label="close">\u00d7</button>'
+    + '<img src="/ad.jpg" alt="English Summit offer" onerror="this.style.display=\'none\'">'
+    + '<div class="ct"><a href="https://whatsapp.com/bannel/0029VbEA1z4CXC3NMMtZjX0A" target="_blank" rel="noopener">تابع قناة واتساب · Follow the channel</a>'
+    + '<small>عرض خاص لهذا اليوم · Special offer</small></div></div>';
+  HTML = HTML.replace('bannel','channel');
+  var dismissed = false, lastRoute = null, node = null;
+  function ensure(){
+    var el = document.getElementById('esov');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'esov'; el.id = 'esov'; el.innerHTML = HTML;
+      document.body.appendChild(el);
+    }
+    var x = el.querySelector('.x');
+    if (x && !x.__w) { x.__w = 1; x.onclick = function(){ el.classList.remove('on'); dismissed = true; }; }
+    return el;
+  }
+  function show(){ ensure().classList.add('on'); }
+  window.esOfferShow = function(){ dismissed = false; show(); };
   function looksExam(){
     var h = (location.hash||'') + ' ' + (location.pathname||'');
     return /trial|#exam|#e\d|#mt-|#tx-|#final/i.test(h);
   }
-  var t1 = null;
-  function onRoute(){ clearTimeout(t1); if (looksExam()) t1 = setTimeout(show, 900); }
-  addEventListener('hashchange', onRoute);
-  if (document.readyState === 'complete') onRoute(); else addEventListener('load', onRoute);
+  function route(){
+    var r = (location.pathname||'') + (location.hash||'');
+    if (r === lastRoute) return;
+    lastRoute = r; dismissed = false;
+    if (looksExam()) setTimeout(function(){ if (!dismissed) show(); }, 1200);
+  }
+  addEventListener('hashchange', route);
+  addEventListener('popstate', route);
+  if (document.readyState === 'complete') route(); else addEventListener('load', route);
+  setTimeout(route, 800); setTimeout(route, 2500);
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest ? e.target.closest('button,a') : null;
     if (!t) return;
     var s = (t.id || '') + ' ' + (t.innerText || '');
-    if (/submit|hand in|تسليم/i.test(s)) setTimeout(show, 2600);
+    if (/submit|hand in|تسليم/i.test(s)) setTimeout(function(){ dismissed = false; show(); }, 2600);
   }, true);
 })();
 </script>
